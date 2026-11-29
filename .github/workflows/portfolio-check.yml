@@ -118,7 +118,7 @@ jobs:
             }));
             if (metrics.document > metrics.viewport) failures.push(`${width}px horizontal overflow: ${metrics.document}px document`);
             if (metrics.cards !== 9) failures.push(`${width}px expected 9 project cards, found ${metrics.cards}`);
-            if (!metrics.main) failures.push(`${width}px main landmark missing`);
+            if (!metrics.main) failures.push(`${width}px main landmark missing`);\n            if (!metrics.skip) failures.push(`${width}px skip link missing`);
 
             if (width === 375) {
               const before = await page.locator('html').getAttribute('data-theme');
@@ -142,7 +142,7 @@ jobs:
             }));
             if (metrics.document > metrics.viewport) failures.push(`case studies ${width}px horizontal overflow: ${metrics.document}px document`);
             if (metrics.studies !== 9) failures.push(`case studies expected 9 sections, found ${metrics.studies}`);
-            if (metrics.headings !== 9) failures.push(`case studies expected 9 headings, found ${metrics.headings}`);
+            if (metrics.headings !== 9) failures.push(`case studies expected 9 headings, found ${metrics.headings}`);\n    if (!metrics.main) failures.push(`case studies ${width}px main landmark missing`);\n    if (!metrics.skip) failures.push(`case studies ${width}px skip link missing`);
             if (width === 375 || width === 1440) {
               await page.screenshot({ path: `artifacts/portfolio/case-studies-${width}px.png`, fullPage: true });
             }
