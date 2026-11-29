@@ -18,9 +18,17 @@ This audit records what was checked before writing public-facing portfolio copy.
 - Link intentionally withheld from public card while repository visibility/details are private or unclear.
 
 ### 3. NASA Space Apps — SPHEREx Explorer
-- Existing portfolio source links to the public project: https://25a31a04g7.github.io/spherex-project/
-- The project is described as a student-built public-facing exploration tool, not an official NASA finding or endorsement.
-- README content was not retrievable in this audit. Verify actual screens, data provenance, challenge description and team contribution before writing a detailed case study.
+- Public project verified: https://25a31a04g7.github.io/spherex-project/
+- Canonical public source repository verified: https://github.com/25A31A04G7/spherex-project (default branch `main`; public JavaScript repository).
+- The live page and source were inspected. The project is an independent student analysis of public SPHEREx Level 2 observations along the predicted path of 3I/ATLAS; it explicitly reports no confirmed detection and is not a NASA/Caltech finding or endorsement.
+- Verified web stack: static HTML/CSS/vanilla JavaScript. `js/app.js` loads the committed `data/observations.json`; `js/catalogue-explorer.js` implements epoch and detector filters, text search, pagination and a metadata modal. The page identifies 259 catalogue records across six detectors.
+- Verified repository assets include `site/data/obscore_3I_Atlas.vot` (ObsCore VOTable), `site/data/observations.json`, prepared cutout/diagnostic images and PSF arrays. The repository scripts use Astropy tables/FITS/WCS, NumPy, Matplotlib and SciPy for catalogue inspection, coordinate projection, flag diagnostics and PSF comparisons.
+- `data_scripts/test_sia_search.py` contains an Astroquery SIA2 query against historical `spherex_qr2`; `inspect_3i_atlas_table.py` and `select_observations.py` read the local VOTable. Do not describe the published site as a live archive API or imply every browser result is fetched from NASA in real time.
+- Two featured D3 observations: `2025W31_2A_0156_1` (2025-08-01) and `2025W50_2A_0741_1` (2025-12-14). The page reports `FINAST = 0` for both; the December 13-pixel aperture has six outlier flags and one persistence flag, so the close positional peak is not treated as a confirmed detection.
+- Scientific limitations: detailed comparison focuses on D3, uses prepared outputs, and does not establish a comet detection. Some scripts reference raw FITS files that are not present in the public repository tree; do not claim those full raw frames are bundled.
+- Current data-release caveat: the current IRSA guide says DR1 and QR3 supersede QR2 and recommends DR1/QR3 for new work. Describe the QR2-vs-QR3 analysis as historical calibration benchmarking, not as a current recommendation to use QR2.
+- Portfolio wording now describes the verified implementation and evidence while retaining the explicit no-detection caveat. Individual/team contribution details and the precise NASA Space Apps challenge context still need confirmation before claiming them.
+- Official archive guide: https://irsa.ipac.caltech.edu/spherex-archive-documentation/spherex-data-access/
 
 ### 4. Thodu Child Safety
 - The homepage card currently withholds a repository link because the previously supplied path `25A31A04G7/thodu-child-safety` returned 404 through the GitHub repository API, and an owner-scoped repository search did not find a match.
