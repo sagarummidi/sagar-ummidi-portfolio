@@ -9,6 +9,9 @@ This audit records what was checked before writing public-facing portfolio copy.
 - Documented stack: Next.js 16.4.4, React 19.2.8, TypeScript 5.9.3, Tailwind CSS v4, Sandpack, JSZip.
 - Documented capabilities: staged multi-file generation with Meta Muse Spark 1.3; truncation recovery; client-side Sandpack preview; natural-language workspace edits; TypeScript compiler-guided syntax repair; project save and ZIP export.
 - Portfolio wording: describes these as documented project capabilities, not independently benchmarked performance.
+- README reports 280 passing automated tests using offline deterministic mocks, a clean TypeScript check and zero ESLint warnings; treat these as repository-reported test results, not independently rerun results in this portfolio audit.
+- README explicitly says end-to-end generation and repair against the live Meta API have not been executed. A valid API key and endpoint availability are required for live inference; do not imply live model connectivity was demonstrated.
+- README's screenshots section gives suggested screenshot filenames and its demo-video link is a placeholder. No authentic product screenshots or demo recording were verified from that README.
 - Link: https://github.com/sagarummidi/meta-ai-app-builder-v2
 
 ### 2. NVIDIA × Nebius AI App Builder
