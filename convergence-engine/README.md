@@ -55,3 +55,9 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 ## Safety boundary
 
 Do not copy this prototype into the root site or change the live Pages deployment until the user has reviewed the preview and explicitly approved promotion.
+
+## Portfolio page v2
+
+`experience-v2.html` is a separate, lightweight portfolio page that can be previewed at `/experience-v2.html` when the preview deployment is current. It keeps the four fields visible in the hero through quick-navigation controls; each control filters the matching project category and moves the visitor to the work section. The page also includes project filters with a live result count, accessible project-detail dialogs with keyboard focus containment, responsive navigation, reduced-motion handling, and social-sharing metadata. It uses a 2D canvas field rather than Three.js.
+
+This page has passed the repository's earlier structural and JavaScript checks, but the latest navigation and metadata edits still need a fresh CI run and browser/device testing. The Render preview is not confirmed to be serving the latest branch commit. Do not promote this page to the live GitHub Pages site until those checks and user review are complete.
