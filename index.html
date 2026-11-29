@@ -195,7 +195,7 @@ addEventListener('scroll',()=>{let max=document.documentElement.scrollHeight-inn
  // Accessible project case-study quick views.
  (()=>{
   const cards=[...document.querySelectorAll('.project')];
-  if(!cards.length||!HTMLDialogElement) return;
+  if(!cards.length||typeof HTMLDialogElement==='undefined') return;
   const dialog=document.createElement('dialog');
   dialog.className='case-dialog';
   dialog.setAttribute('aria-labelledby','case-title');
