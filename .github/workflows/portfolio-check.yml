@@ -31,7 +31,6 @@ jobs:
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-          import re
 
           source = Path("index.html").read_text(encoding="utf-8")
 
@@ -79,15 +78,15 @@ jobs:
               raise SystemExit(f"Expected 9 project cards, found {audit.project_count}")
           if not audit.skip_link:
               raise SystemExit("Missing keyboard skip link to #main")
-          if not re.search(r'<meta[^>]+name=["\\']viewport["\\']', source, re.I):
+          if 'name="viewport"' not in source:
               raise SystemExit("Missing responsive viewport metadata")
-          if not re.search(r'@media\\s*\\(max-width:\\s*390px\\)', source):
+          if "@media(max-width:390px)" not in source:
               raise SystemExit("Missing narrow-screen breakpoint")
           if "prefers-reduced-motion:reduce" not in source:
               raise SystemExit("Missing reduced-motion support")
           if not audit.script_parts:
               raise SystemExit("No inline JavaScript found")
-          Path("/tmp/portfolio-inline.js").write_text("\\n".join(audit.script_parts), encoding="utf-8")
+          Path("/tmp/portfolio-inline.js").write_text("\n".join(audit.script_parts), encoding="utf-8")
           print(f"HTML parsed; {len(audit.ids)} unique IDs; {audit.project_count} project cards found.")
           PY
       - name: Check inline JavaScript syntax
