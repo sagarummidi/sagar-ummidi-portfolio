@@ -131,6 +131,25 @@ jobs:
             await page.close();
           }
 
+          for (const width of [375, 390, 768, 1440]) {
+            const page = await browser.newPage({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
+            await page.goto('http://127.0.0.1:4173/case-studies.html', { waitUntil: 'networkidle' });
+            const metrics = await page.evaluate(() => ({
+              viewport: window.innerWidth,
+              document: document.documentElement.scrollWidth,
+              studies: document.querySelectorAll('section.study').length,
+              headings: document.querySelectorAll('section.study h2').length
+            }));
+            if (metrics.document > metrics.viewport) failures.push(`case studies ${width}px horizontal overflow: ${metrics.document}px document`);
+            if (metrics.studies !== 9) failures.push(`case studies expected 9 sections, found ${metrics.studies}`);
+            if (metrics.headings !== 9) failures.push(`case studies expected 9 headings, found ${metrics.headings}`);
+            if (width === 375 || width === 1440) {
+              await page.screenshot({ path: `artifacts/portfolio/case-studies-${width}px.png`, fullPage: true });
+            }
+            console.log(JSON.stringify({ page: 'case-studies', width, ...metrics }));
+            await page.close();
+          }
+
           await browser.close();
           if (failures.length) {
             console.error(failures.join('\n'));
