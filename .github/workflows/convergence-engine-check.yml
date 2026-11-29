@@ -73,4 +73,4 @@ jobs:
           print(f"HTML parsed; {len(audit.ids)} unique IDs; module script extracted.")
           PY
       - name: Check JavaScript module syntax
-        run: node --check /tmp/convergence-engine.js
+        run: node --check /tmp/convergence-engine.mjs
