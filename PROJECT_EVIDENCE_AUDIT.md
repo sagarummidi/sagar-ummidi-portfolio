@@ -24,7 +24,7 @@ This audit records what was checked before writing public-facing portfolio copy.
 
 ### 4. Thodu Child Safety
 - Existing portfolio source links to the project repository: https://github.com/25A31A04G7/thodu-child-safety
-- Repository search returned a similarly named entry with trailing punctuation, while direct README retrieval failed. The canonical repository URL and repository contents need manual verification before publishing a stronger link or feature claims.
+- The previously supplied repository path `25A31A04G7/thodu-child-safety` returned 404 through the GitHub repository API, and an owner-scoped repository search did not find a match. The portfolio therefore keeps the project description high-level and withholds the link until the canonical repository URL is confirmed.
 - Keep the description at the high-level missing-child support / community-safety problem framing until verified.
 
 ### 5. PocketPal / Needle 3 Android Offline AI
