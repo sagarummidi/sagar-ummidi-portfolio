@@ -165,6 +165,7 @@
     }
     try{
       const THREE=await import("three");
+      THREERef=THREE;
       renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>760,alpha:true,powerPreference:"low-power"});
       renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.1:1.5));
       renderer.setSize(innerWidth,innerHeight);
