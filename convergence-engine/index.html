@@ -89,9 +89,9 @@
       creative:{name:"CREATIVE & SOFTWARE",eyebrow:"04 / INTERFACE SYSTEM",title:"Making ideas visible.",desc:"Software, interfaces and creative experiments that turn a concept into something people can interact with.",projects:[["Thodu Child Safety","A missing-children safety concept and project developed for the Pushkaralu challenge."],["C Quiz Game","A C-language quiz game project."],["Beyond Pixels","Creative video and visual experiments across Instagram and YouTube."]]}
     };
     const wrap=document.getElementById("panelWrap"), close=document.getElementById("panelClose"), cards=[...document.querySelectorAll(".world-card")];
-    let lastFocus=null, audioContext=null, soundOn=false, sceneTarget=0;
-    function openWorld(key){const w=worlds[key];if(!w)return;lastFocus=document.activeElement;document.getElementById("panelEyebrow").textContent=w.eyebrow;document.getElementById("panelTitle").textContent=w.title;document.getElementById("panelDesc").textContent=w.desc;document.getElementById("projectList").replaceChildren(...w.projects.map(([name,desc])=>{const article=document.createElement("article");article.className="project";const strong=document.createElement("strong");strong.textContent=name;const span=document.createElement("span");span.textContent=desc;article.append(strong,span);return article;}));wrap.classList.add("open");wrap.setAttribute("aria-hidden","false");close.focus();document.getElementById("sceneName").textContent=w.name;document.getElementById("sceneState").textContent="DIMENSION SELECTED / PROJECTS IN VIEW";cards.forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.world===key)));sceneTarget=Object.keys(worlds).indexOf(key)+1;}
-    function closeWorld(){wrap.classList.remove("open");wrap.setAttribute("aria-hidden","true");cards.forEach(c=>c.setAttribute("aria-pressed","false"));document.getElementById("sceneName").textContent="CENTRAL INSTRUMENT";document.getElementById("sceneState").textContent="SYSTEM STANDBY / FIELD IN VIEW";sceneTarget=0;if(lastFocus)lastFocus.focus();}
+    let lastFocus=null, audioContext=null, soundOn=false, sceneTarget=0, cameraPresetKey="home";
+    function openWorld(key){const w=worlds[key];if(!w)return;lastFocus=document.activeElement;document.getElementById("panelEyebrow").textContent=w.eyebrow;document.getElementById("panelTitle").textContent=w.title;document.getElementById("panelDesc").textContent=w.desc;document.getElementById("projectList").replaceChildren(...w.projects.map(([name,desc])=>{const article=document.createElement("article");article.className="project";const strong=document.createElement("strong");strong.textContent=name;const span=document.createElement("span");span.textContent=desc;article.append(strong,span);return article;}));wrap.classList.add("open");wrap.setAttribute("aria-hidden","false");close.focus();document.getElementById("sceneName").textContent=w.name;document.getElementById("sceneState").textContent="DIMENSION SELECTED / PROJECTS IN VIEW";cards.forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.world===key)));sceneTarget=Object.keys(worlds).indexOf(key)+1;cameraPresetKey=key;}
+    function closeWorld(){wrap.classList.remove("open");wrap.setAttribute("aria-hidden","true");cards.forEach(c=>c.setAttribute("aria-pressed","false"));document.getElementById("sceneName").textContent="CENTRAL INSTRUMENT";document.getElementById("sceneState").textContent="SYSTEM STANDBY / FIELD IN VIEW";sceneTarget=0;cameraPresetKey="home";if(lastFocus)lastFocus.focus();}
     cards.forEach(c=>c.addEventListener("click",()=>openWorld(c.dataset.world)));close.addEventListener("click",closeWorld);wrap.addEventListener("click",e=>{if(e.target===wrap)closeWorld();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&wrap.classList.contains("open"))closeWorld();});
     document.getElementById("enterButton").addEventListener("click",()=>{document.getElementById("worlds").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});document.getElementById("sceneState").textContent="FIELD ACTIVE / SELECT A DIMENSION";});
     document.getElementById("soundToggle").addEventListener("click",async()=>{const button=document.getElementById("soundToggle");if(!soundOn){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Audio unavailable");audioContext=new AC();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.value=55;gain.gain.value=.012;osc.connect(gain).connect(audioContext.destination);osc.start();soundOn=true;button.textContent="SOUND ON";button.setAttribute("aria-pressed","true");}catch{button.textContent="SOUND UNAVAILABLE";}}else{if(audioContext){await audioContext.close();audioContext=null;}soundOn=false;button.textContent="SOUND OFF";button.setAttribute("aria-pressed","false");}});
@@ -174,6 +174,15 @@
       scene=new THREE.Scene();
       camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
       camera.position.set(innerWidth<760?.25:1.1,.12,10);
+      const lookTarget=new THREE.Vector3(0,0,0);
+      const cameraPresets={
+        home:{position:new THREE.Vector3(innerWidth<760?.25:1.1,.12,10),look:new THREE.Vector3(0,0,0),fov:38},
+        ai:{position:new THREE.Vector3(innerWidth<760?.45:2.05,.5,7.4),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:34},
+        space:{position:new THREE.Vector3(innerWidth<760?.1:1.45,1.35,7.8),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:36},
+        engineering:{position:new THREE.Vector3(innerWidth<760?.5:2.45,-.35,7.2),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:33},
+        creative:{position:new THREE.Vector3(innerWidth<760?.05:1.55,.8,8.2),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:39}
+      };
+      let currentFov=38;
       scene.add(new THREE.AmbientLight(0xb8d5c4,1.35));
       const key=new THREE.PointLight(0xd8a18a,22,30);key.position.set(3,3,5);scene.add(key);
       const fill=new THREE.PointLight(0x5c9b82,16,30);fill.position.set(-4,-2,2);scene.add(fill);
@@ -186,7 +195,7 @@
       const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
       particles=new THREE.Points(geo,new THREE.PointsMaterial({color:0xb8cdbf,size:.018,transparent:true,opacity:.48,sizeAttenuation:true}));scene.add(particles);
       makeWorldVisuals(THREE);
-      const resize=()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.position.x=innerWidth<760?.25:1.1;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.1:1.5));renderer.setSize(innerWidth,innerHeight);worldVisuals.forEach(g=>g.position.x=innerWidth<760?.75:2.15);};
+      const resize=()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.1:1.5));renderer.setSize(innerWidth,innerHeight);worldVisuals.forEach(g=>g.position.x=innerWidth<760?.75:2.15);cameraPresets.home.position.set(innerWidth<760?.25:1.1,.12,10);cameraPresets.home.look.set(0,0,0);for(const key of ["ai","space","engineering","creative"]){cameraPresets[key].position.x=innerWidth<760?.25:cameraPresets[key].position.x;cameraPresets[key].look.x=innerWidth<760?.75:2.15;}};
       window.addEventListener("resize",resize,{passive:true});
       let last=0;
       const animate=(now=0)=>{
@@ -194,6 +203,13 @@
         if(document.hidden)return;
         const delta=Math.min((now-last)/1000,.04);last=now;clock+=delta;
         if(!reduced){core.rotation.y+=delta*.22;core.rotation.x=Math.sin(clock*.4)*.08;ringGroup.rotation.z+=delta*.13;particles.rotation.y-=delta*.035;}
+        const preset=cameraPresets[cameraPresetKey]||cameraPresets.home;
+        const cameraEase=reduced?1:1-Math.exp(-delta*2.8);
+        camera.position.lerp(preset.position,cameraEase);
+        lookTarget.lerp(preset.look,cameraEase);
+        currentFov+=(preset.fov-currentFov)*cameraEase;
+        if(Math.abs(camera.fov-currentFov)>.015){camera.fov=currentFov;camera.updateProjectionMatrix();}
+        camera.lookAt(lookTarget);
         const activeIndex=sceneTarget-1;
         worldVisuals.forEach((g,i)=>{
           const active=i===activeIndex;
