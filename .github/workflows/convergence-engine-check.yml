@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate HTML structure and prototype requirements
+      - name: Validate original prototype structure and requirements
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
@@ -78,7 +78,48 @@ jobs:
                   raise SystemExit(f"Missing required prototype content: {required}")
           Path("/tmp/convergence-engine.mjs").write_text(
               "\n".join(audit.module_parts), encoding="utf-8")
-          print(f"HTML parsed; {len(audit.ids)} unique IDs; module script extracted.")
+          print(f"Original HTML parsed; {len(audit.ids)} unique IDs.")
+
+          v2 = Path("convergence-engine/experience-v2.html").read_text(encoding="utf-8")
+
+          class V2Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids = set()
+                  self.script = []
+                  self.in_script = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id"):
+                      if attrs["id"] in self.ids:
+                          raise SystemExit(f"V2 duplicate id: {attrs['id']}")
+                      self.ids.add(attrs["id"])
+                  if tag == "script" and not attrs.get("src"):
+                      self.in_script = True
+
+              def handle_endtag(self, tag):
+                  if tag == "script":
+                      self.in_script = False
+
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.script.append(data)
+
+          v2audit = V2Audit()
+          v2audit.feed(v2)
+          v2audit.close()
+          for required in ("work", "about", "contact", "projectGrid", "dialog",
+                           "progress", "field", "prefers-reduced-motion"):
+              if required not in v2audit.ids and required not in v2:
+                  raise SystemExit(f"V2 missing required feature: {required}")
+          if len(v2audit.script) != 1:
+              raise SystemExit("V2 must contain one inline application script")
+          Path("/tmp/convergence-engine-v2.js").write_text(
+              "\n".join(v2audit.script), encoding="utf-8")
+          print(f"V2 HTML parsed; {len(v2audit.ids)} unique IDs; inline script extracted.")
           PY
-      - name: Check JavaScript module syntax
-        run: node --check /tmp/convergence-engine.mjs
+      - name: Check JavaScript syntax
+        run: |
+          node --check /tmp/convergence-engine.mjs
+          node --check /tmp/convergence-engine-v2.js
