@@ -123,3 +123,13 @@ jobs:
         run: |
           node --check /tmp/convergence-engine.mjs
           node --check /tmp/convergence-engine-v2.js
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Run portfolio browser smoke tests
+        run: |
+          python3 -m http.server 4173 --directory convergence-engine >/tmp/portfolio-preview.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          npx playwright test
