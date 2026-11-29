@@ -1,0 +1,88 @@
+name: Portfolio static checks
+
+on:
+  push:
+    branches:
+      - redesign/convergence-field
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-static-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate HTML structure and portfolio content
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          source = Path("index.html").read_text(encoding="utf-8")
+
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids = set()
+                  self.script_parts = []
+                  self.in_script = False
+
+              def handle_starttag(self, tag, attrs):
+                  values = dict(attrs)
+                  element_id = values.get("id")
+                  if element_id:
+                      if element_id in self.ids:
+                          raise SystemExit(f"Duplicate id: {element_id}")
+                      self.ids.add(element_id)
+                  if tag == "script":
+                      self.in_script = True
+
+              def handle_endtag(self, tag):
+                  if tag == "script":
+                      self.in_script = False
+
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.script_parts.append(data)
+
+          audit = Audit()
+          audit.feed(source)
+          audit.close()
+
+          required_ids = {"main", "top", "work", "approach", "about", "contact", "field-canvas"}
+          missing = required_ids - audit.ids
+          if missing:
+              raise SystemExit(f"Missing required IDs: {sorted(missing)}")
+
+          featured = len(re.findall(r'<article class="project-card reveal"', source))
+          compact = len(re.findall(r'<article class="list-project reveal"', source))
+          if featured + compact != 9:
+              raise SystemExit(f"Expected 9 projects, found {featured + compact}")
+
+          if not audit.script_parts:
+              raise SystemExit("No inline JavaScript found")
+          Path("/tmp/portfolio-inline.js").write_text("\n".join(audit.script_parts), encoding="utf-8")
+          print(f"HTML parsed; {len(audit.ids)} unique IDs; {featured + compact} projects found.")
+          PY
+      - name: Check inline JavaScript syntax
+        run: node --check /tmp/portfolio-inline.js
+      - name: Package review preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-review-preview
+          path: |
+            index.html
+            favicon.svg
+          retention-days: 3

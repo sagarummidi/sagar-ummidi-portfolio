@@ -1,20 +1,29 @@
 # Sagar Ummidi — Portfolio
 
-A responsive, single-page portfolio built with semantic HTML, custom CSS and vanilla JavaScript. No framework or package installation is required.
+A responsive, static portfolio using semantic HTML, CSS and vanilla JavaScript. The visual system is custom-built around a warm mineral-paper palette, deep pine, muted teal and clay accents.
+
+## Preview branch
+
+The current redesign is being developed on `redesign/convergence-field`. The live `main` branch is not changed by this work.
 
 ## Live deployment
 
-GitHub Actions deploys the root of the `main` branch to GitHub Pages whenever a commit is pushed. In repository **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions** if it is not already selected.
+The existing GitHub Actions workflow deploys the repository root from `main` to GitHub Pages. It does not deploy this review branch, so the redesign will not replace the live portfolio until it is merged.
 
-## Included
-- Responsive editorial layout with light/dark theme
-- All nine projects shown individually
-- Category filters, scroll progress and reveal transitions
-- Inline technical illustrations for projects without supplied photography
-- Keyboard focus states and reduced-motion support
+## Design and implementation
+
+- Custom editorial layout with responsive desktop and mobile compositions
+- Procedural canvas topology in the hero; no WebGL, framework or animation dependency
+- CSS/SVG project diagrams instead of stock imagery
+- Project category filters, scroll progress and section reveals
+- Keyboard-visible focus states, skip link and reduced-motion fallback
+- Canvas animation pauses when the hero is off-screen or the browser tab is hidden
+- No build step or package installation required
 
 ## Content notes
-Project descriptions distinguish published work, hackathon submissions, prototypes and concepts. No unverified competition wins, production deployments or measured impact are claimed. Confirm the public contact email before widely sharing the site.
+
+Project descriptions distinguish public repositories, private repositories, hackathon submissions, prototypes and concepts. No competition wins, production deployments or measured impact are claimed. The public contact email is shown as supplied.
 
 ## Local preview
-Open `index.html` in a modern browser.
+
+Open `index.html` in a modern browser. The only optional network dependency is Google Fonts; system font fallbacks are included.
