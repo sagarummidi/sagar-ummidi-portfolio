@@ -8,6 +8,8 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sagar Ummidi — Building across boundaries">
   <meta property="og:description" content="Selected projects, experiments and systems in progress.">
+  <meta property="og:url" content="https://sagarummidi.github.io/sagar-ummidi-portfolio/">
+  <link rel="canonical" href="https://sagarummidi.github.io/sagar-ummidi-portfolio/">
   <title>Sagar Ummidi — Building across boundaries</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -429,6 +431,13 @@
       .fact-grid { gap: 15px; }
       .social-links { flex-wrap: wrap; }
     }
+    @media (max-width: 350px) {
+      .nav { gap: 8px; }
+      .nav-links { gap: 7px; }
+      .nav-links a { font-size: 7px; letter-spacing: .03em; }
+      .wordmark { gap: 7px; }
+      .wordmark-text { font-size: 10px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .js-ready .reveal { opacity: 1 !important; transform: none !important; }
@@ -476,7 +485,7 @@
           <p class="hero-footnote">Nine projects · Multiple disciplines · One build-first mindset</p>
         </div>
 
-        <div class="field-stage" aria-label="Animated generative network illustration representing connections between disciplines">
+        <div class="field-stage" role="img" aria-label="Animated generative network illustration representing connections between disciplines">
           <canvas id="field-canvas" aria-hidden="true"></canvas>
           <span class="field-label top">Convergence field / 001</span>
           <span class="field-label field-coordinates mono">AI — SYSTEMS<br>SPACE — MATTER</span>
