@@ -1,9 +1,12 @@
 name: Portfolio static checks
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
-      - redesign/convergence-field
+      - portfolio/daylight-industrial-monograph
   workflow_dispatch:
 
 permissions:
@@ -36,8 +39,10 @@ jobs:
               def __init__(self):
                   super().__init__(convert_charrefs=True)
                   self.ids = set()
+                  self.project_count = 0
                   self.script_parts = []
                   self.in_script = False
+                  self.skip_link = False
 
               def handle_starttag(self, tag, attrs):
                   values = dict(attrs)
@@ -46,6 +51,11 @@ jobs:
                       if element_id in self.ids:
                           raise SystemExit(f"Duplicate id: {element_id}")
                       self.ids.add(element_id)
+                  classes = values.get("class", "").split()
+                  if tag == "article" and "project" in classes:
+                      self.project_count += 1
+                  if tag == "a" and "skip" in classes and values.get("href") == "#main":
+                      self.skip_link = True
                   if tag == "script":
                       self.in_script = True
 
@@ -61,28 +71,24 @@ jobs:
           audit.feed(source)
           audit.close()
 
-          required_ids = {"main", "top", "work", "approach", "about", "contact", "field-canvas"}
+          required_ids = {"main", "top", "work", "approach", "about", "contact", "theme-toggle", "year"}
           missing = required_ids - audit.ids
           if missing:
               raise SystemExit(f"Missing required IDs: {sorted(missing)}")
-
-          featured = len(re.findall(r'<article class="project-card reveal"', source))
-          compact = len(re.findall(r'<article class="list-project reveal"', source))
-          if featured + compact != 9:
-              raise SystemExit(f"Expected 9 projects, found {featured + compact}")
-
+          if audit.project_count != 9:
+              raise SystemExit(f"Expected 9 project cards, found {audit.project_count}")
+          if not audit.skip_link:
+              raise SystemExit("Missing keyboard skip link to #main")
+          if not re.search(r'<meta[^>]+name=["\\']viewport["\\']', source, re.I):
+              raise SystemExit("Missing responsive viewport metadata")
+          if not re.search(r'@media\\s*\\(max-width:\\s*390px\\)', source):
+              raise SystemExit("Missing narrow-screen breakpoint")
+          if "prefers-reduced-motion:reduce" not in source:
+              raise SystemExit("Missing reduced-motion support")
           if not audit.script_parts:
               raise SystemExit("No inline JavaScript found")
-          Path("/tmp/portfolio-inline.js").write_text("\n".join(audit.script_parts), encoding="utf-8")
-          print(f"HTML parsed; {len(audit.ids)} unique IDs; {featured + compact} projects found.")
+          Path("/tmp/portfolio-inline.js").write_text("\\n".join(audit.script_parts), encoding="utf-8")
+          print(f"HTML parsed; {len(audit.ids)} unique IDs; {audit.project_count} project cards found.")
           PY
       - name: Check inline JavaScript syntax
         run: node --check /tmp/portfolio-inline.js
-      - name: Package review preview
-        uses: actions/upload-artifact@v4
-        with:
-          name: portfolio-review-preview
-          path: |
-            index.html
-            favicon.svg
-          retention-days: 3
