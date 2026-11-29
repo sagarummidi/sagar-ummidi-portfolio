@@ -196,12 +196,14 @@
       const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
       particles=new THREE.Points(geo,new THREE.PointsMaterial({color:0xb8cdbf,size:.018,transparent:true,opacity:.48,sizeAttenuation:true}));scene.add(particles);
       makeWorldVisuals(THREE);
-      const resize=()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.1:1.5));renderer.setSize(innerWidth,innerHeight);worldVisuals.forEach(g=>g.position.x=innerWidth<760?.75:2.15);Object.assign(cameraPresets,makeCameraPresets());};
+      let frameInterval=innerWidth<760?1000/30:1000/60;
+      const resize=()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.1:1.5));renderer.setSize(innerWidth,innerHeight);frameInterval=innerWidth<760?1000/30:1000/60;worldVisuals.forEach(g=>g.position.x=innerWidth<760?.75:2.15);Object.assign(cameraPresets,makeCameraPresets());};
       window.addEventListener("resize",resize,{passive:true});
       let last=0;
       const animate=(now=0)=>{
         frame=requestAnimationFrame(animate);
         if(document.hidden)return;
+        if(now-last<frameInterval)return;
         const delta=Math.min((now-last)/1000,.04);last=now;clock+=delta;
         if(!reduced){core.rotation.y+=delta*.22;core.rotation.x=Math.sin(clock*.4)*.08;ringGroup.rotation.z+=delta*.13;particles.rotation.y-=delta*.035;}
         const preset=cameraPresets[cameraPresetKey]||cameraPresets.home;
@@ -225,6 +227,7 @@
         core.scale.lerp(new THREE.Vector3(coreScale,coreScale,coreScale),.04);
         renderer.render(scene,camera);
       };
+      canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();cancelAnimationFrame(frame);canvas.style.display="none";document.querySelector(".fallback").style.display="grid";document.getElementById("sceneState").textContent="2D MODE / GRAPHICS CONTEXT UNAVAILABLE";},{once:true});
       animate();
       document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelAnimationFrame(frame);else{last=0;animate();}});
     }catch(error){
