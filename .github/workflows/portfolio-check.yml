@@ -89,5 +89,60 @@ jobs:
           Path("/tmp/portfolio-inline.js").write_text("\n".join(audit.script_parts), encoding="utf-8")
           print(f"HTML parsed; {len(audit.ids)} unique IDs; {audit.project_count} project cards found.")
           PY
+      - name: Install Chromium for responsive browser checks
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run responsive browser checks and capture screenshots
+        run: |
+          python -m http.server 4173 >/tmp/portfolio-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+
+          const browser = await chromium.launch({ headless: true });
+          const failures = [];
+          await fs.mkdir('artifacts/portfolio', { recursive: true });
+
+          for (const width of [375, 390, 768, 1440]) {
+            const page = await browser.newPage({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
+            await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
+            await page.screenshot({ path: `artifacts/portfolio/${width}px.png`, fullPage: true });
+            const metrics = await page.evaluate(() => ({
+              viewport: window.innerWidth,
+              document: document.documentElement.scrollWidth,
+              cards: document.querySelectorAll('article.project').length,
+              main: Boolean(document.querySelector('main#main'))
+            }));
+            if (metrics.document > metrics.viewport) failures.push(`${width}px horizontal overflow: ${metrics.document}px document`);
+            if (metrics.cards !== 9) failures.push(`${width}px expected 9 project cards, found ${metrics.cards}`);
+            if (!metrics.main) failures.push(`${width}px main landmark missing`);
+
+            if (width === 375) {
+              const before = await page.locator('html').getAttribute('data-theme');
+              await page.getByRole('button', { name: /dark|light/i }).click();
+              const after = await page.locator('html').getAttribute('data-theme');
+              if (before === after) failures.push('Theme toggle did not change the active theme');
+              await page.screenshot({ path: 'artifacts/portfolio/375px-dark.png', fullPage: true });
+            }
+            console.log(JSON.stringify({ width, ...metrics }));
+            await page.close();
+          }
+
+          await browser.close();
+          if (failures.length) {
+            console.error(failures.join('\n'));
+            process.exit(1);
+          }
+          JS
+      - name: Upload responsive screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-responsive-review
+          path: artifacts/portfolio/
+          if-no-files-found: ignore
       - name: Check inline JavaScript syntax
         run: node --check /tmp/portfolio-inline.js
