@@ -31,9 +31,14 @@ This audit records what was checked before writing public-facing portfolio copy.
 - Official archive guide: https://irsa.ipac.caltech.edu/spherex-archive-documentation/spherex-data-access/
 
 ### 4. Thodu Child Safety
-- The homepage card currently withholds a repository link because the previously supplied path `25A31A04G7/thodu-child-safety` returned 404 through the GitHub repository API, and an owner-scoped repository search did not find a match.
-- Do not publish the repository URL until the canonical link is confirmed.
-- Keep the description at the high-level missing-child support / community-safety problem framing until verified.
+- Canonical public repository found: https://github.com/25A31A04G7/thodu-child-safety. (the final period is part of the repository name). The earlier path without the period was the wrong URL.
+- Source inspected: `src/App.tsx`, `src/services/storageService.ts`, `src/services/imageUtils.ts`, `src/data/booths.ts`, parent/finder/status views, police login and police console, and bilingual language context.
+- Verified interface scope: Telugu/English React + TypeScript front-end; parent missing-child report flow; finder report flow with photo upload and ghat/nearest-booth selection; case-ID status lookup; static booth/ghat data and map/directions UI; emergency/privacy modals; police console screens for missing cases, match review, handover and audit views.
+- Implementation package manifest lists React 19, TypeScript, Vite, Tailwind CSS v4 and related UI dependencies. Do not claim the package manifest proves deployment or runtime testing.
+- Critical prototype limitation: `storageService.ts` persists missing cases, found entries, matches and audit logs in browser `localStorage`; it seeds fictional demo cases and a sample 94% match. `PoliceLoginView.tsx` accepts hard-coded demo credentials (`booth01 / demo123`). The source does not establish secure production authentication, shared server-side persistence, a live police integration or a real AI matching engine.
+- `imageUtils.ts` explicitly generates synthetic SVG child avatars for demo use; do not present these as real child photographs.
+- Keep the project labelled as a front-end prototype. Do not describe it as a deployed child-safety service or claim that its matching, privacy, police handover or offline queue functions have been validated in real operations.
+- Remaining proof: user's precise personal contribution and team roles, genuine screenshots, event/submission context, and evidence of any separate backend or deployment if one exists.
 
 ### 5. PocketPal / Needle 3 Android Offline AI
 - Source reviewed: `sagarummidi/needle3-android-offline` README on `main`.
