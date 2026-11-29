@@ -122,7 +122,6 @@ jobs:
             if (metrics.cards !== 9) failures.push(`${width}px expected 9 project cards, found ${metrics.cards}`);
             if (!metrics.main) failures.push(`${width}px main landmark missing`);
             if (!metrics.skip) failures.push(`${width}px skip link missing`);
-            if (!metrics.skip) failures.push(`${width}px skip link missing`);
 
             if (width === 375) {
               const before = await page.locator('html').getAttribute('data-theme');
@@ -151,8 +150,6 @@ jobs:
             if (metrics.headings !== 9) failures.push(`case studies expected 9 headings, found ${metrics.headings}`);
             if (!metrics.main) failures.push(`case studies ${width}px main landmark missing`);
             if (!metrics.skip) failures.push(`case studies ${width}px skip link missing`);
-    if (!metrics.main) failures.push(`case studies ${width}px main landmark missing`);
-    if (!metrics.skip) failures.push(`case studies ${width}px skip link missing`);
             if (width === 375 || width === 1440) {
               await page.screenshot({ path: `artifacts/portfolio/case-studies-${width}px.png`, fullPage: true });
             }
