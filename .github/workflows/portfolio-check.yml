@@ -86,8 +86,7 @@ jobs:
               raise SystemExit("Missing reduced-motion support")
           if not audit.script_parts:
               raise SystemExit("No inline JavaScript found")
-          Path("/tmp/portfolio-inline.js").write_text("
-".join(audit.script_parts), encoding="utf-8")
+          Path("/tmp/portfolio-inline.js").write_text("\n".join(audit.script_parts), encoding="utf-8")
           print(f"HTML parsed; {len(audit.ids)} unique IDs; {audit.project_count} project cards found.")
           PY
       - name: Install Chromium for responsive browser checks
@@ -159,8 +158,7 @@ jobs:
 
           await browser.close();
           if (failures.length) {
-            console.error(failures.join('
-'));
+            console.error(failures.join('\n'));
             process.exit(1);
           }
           JS
