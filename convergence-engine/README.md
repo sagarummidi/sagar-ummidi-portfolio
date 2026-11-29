@@ -35,7 +35,7 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 - The central instrument and all four project dimensions are procedural Three.js scenes: a connected AI lattice, spectral orbital system, mechanical/circuit assembly, and layered creative signal field.
 - Selecting a dimension now moves the camera toward a dimension-specific position and look target, adjusts the field of view, and reveals the matching visual system. Camera movement is eased and reduced-motion mode applies the destination framing immediately.
 - Responsive camera presets are rebuilt on viewport resize so the composition can adapt between phone and desktop layouts.
-- The prototype source has been corrected for ES-module scope and duplicate state declarations; the CI syntax check now targets the extracted `.mjs` module. A successful GitHub Actions run still needs to be confirmed.
+- The prototype source has been corrected for ES-module scope and duplicate state declarations. GitHub Actions run 13 passed: HTML structure/required-content validation and Node ES-module syntax validation both completed successfully.
 - The sound toggle currently creates a quiet synthesized placeholder tone; it is intentionally disabled until a visitor opts in. It needs a more considered original sound design or removal before production.
 - No claim is made that mobile frame-rate, thermal behavior, accessibility, or cross-browser behavior has passed device testing.
 - CDN access is required for Three.js and the optional web fonts. The HTML fallback remains available if the Three.js import fails.
