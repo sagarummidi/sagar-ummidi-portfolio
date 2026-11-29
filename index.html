@@ -291,6 +291,8 @@
     .list-project h3 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.045em; }
     .list-project p { margin: 0; max-width: 470px; color: var(--muted); font-size: 11px; line-height: 1.65; }
     .list-category { padding-top: 4px; color: var(--muted); font: 8px var(--mono); letter-spacing: .1em; text-transform: uppercase; text-align: right; }
+    .list-category-link { padding-top: 4px; color: var(--pine); font: 8px var(--mono); letter-spacing: .1em; text-transform: uppercase; text-align: right; white-space: nowrap; transition: color .2s; }
+    .list-category-link:hover { color: var(--clay); }
     .project-card[hidden] { display: none; }
     .filter-empty { display: none; padding: 24px; color: var(--muted); border: 1px dashed var(--line); font-size: 13px; }
     .filter-empty.visible { display: block; }
@@ -423,6 +425,7 @@
       .project-bottom { align-items: start; flex-direction: column; }
       .list-project { grid-template-columns: 28px minmax(0,1fr); }
       .list-category { grid-column: 2; text-align: left; padding-top: 0; }
+      .list-category-link { grid-column: 2; text-align: left; padding-top: 0; }
       .fact-grid { gap: 15px; }
       .social-links { flex-wrap: wrap; }
     }
@@ -450,7 +453,7 @@
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
         </nav>
-        <span class="nav-availability"><i class="availability-dot"></i> Open to ideas</span>
+        <span class="nav-availability"><i class="availability-dot"></i> AI · Software · Systems</span>
       </div>
     </div>
   </header>
@@ -459,7 +462,7 @@
     <section class="shell hero" id="top">
       <div class="hero-meta">
         <span class="mono eyebrow">Engineering student · Independent builder</span>
-        <span class="mono">Kakinada, India · 2026</span>
+        <span class="mono">India · 2026</span>
       </div>
       <div class="hero-grid">
         <div class="hero-copy">
@@ -595,7 +598,7 @@
         <article class="list-project reveal" data-category="space">
           <span class="list-index">05</span>
           <div><h3>Thodu Child Safety</h3><p>A Pushkaralu hackathon project centred on the challenge of missing-child support and community safety.</p></div>
-          <span class="list-category">Community / Safety</span>
+          <a class="list-category-link" href="https://github.com/25A31A04G7/thodu-child-safety" target="_blank" rel="noopener noreferrer">Repository ↗</a>
         </article>
         <article class="list-project reveal" data-category="hardware">
           <span class="list-index">06</span>
@@ -615,7 +618,7 @@
         <article class="list-project reveal" data-category="software">
           <span class="list-index">09</span>
           <div><h3>C Quiz Game</h3><p>A multiple-choice quiz application with score tracking, built to practise programming fundamentals.</p></div>
-          <span class="list-category">Software / C</span>
+          <a class="list-category-link" href="https://github.com/sagarummidi/Quiz-App-Multiple-choice-questions-with-score-tracking" target="_blank" rel="noopener noreferrer">Repository ↗</a>
         </article>
       </div>
       <div class="filter-empty mono" id="filter-empty" role="status">No projects in this category yet.</div>
