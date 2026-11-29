@@ -1,0 +1,76 @@
+name: Convergence Engine prototype checks
+
+on:
+  push:
+    branches:
+      - experiment/convergence-engine
+    paths:
+      - "convergence-engine/**"
+      - ".github/workflows/convergence-engine-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-prototype:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate HTML structure and prototype requirements
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          source = Path("convergence-engine/index.html").read_text(encoding="utf-8")
+
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids = set()
+                  self.module_parts = []
+                  self.in_module = False
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id"):
+                      if attrs["id"] in self.ids:
+                          raise SystemExit(f"Duplicate id: {attrs['id']}")
+                      self.ids.add(attrs["id"])
+                  if tag == "script" and attrs.get("type") == "module":
+                      self.in_module = True
+
+              def handle_endtag(self, tag):
+                  if tag == "script":
+                      self.in_module = False
+
+              def handle_data(self, data):
+                  if self.in_module:
+                      self.module_parts.append(data)
+
+          audit = Audit()
+          audit.feed(source)
+          audit.close()
+
+          required_ids = {"world", "enterButton", "worlds", "standard", "contact",
+                          "panelWrap", "panelTitle", "soundToggle"}
+          missing = required_ids - audit.ids
+          if missing:
+              raise SystemExit(f"Missing required IDs: {sorted(missing)}")
+          if len(audit.module_parts) != 1:
+              raise SystemExit("Expected exactly one module script")
+          for required in ("AI &amp; EDGE", "SPACE &amp; EXPLORATION", "ENGINEERING",
+                           "CREATIVE &amp; SOFTWARE", "prefers-reduced-motion",
+                           "aria-modal", "sagarummidi@gmail.com"):
+              if required not in source:
+                  raise SystemExit(f"Missing required prototype content: {required}")
+          Path("/tmp/convergence-engine.js").write_text(
+              "\n".join(audit.module_parts), encoding="utf-8")
+          print(f"HTML parsed; {len(audit.ids)} unique IDs; module script extracted.")
+          PY
+      - name: Check JavaScript module syntax
+        run: node --check /tmp/convergence-engine.js
