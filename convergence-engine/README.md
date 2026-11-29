@@ -32,8 +32,8 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 ## Known limitations — prototype 01
 
 - This is a visual and interaction prototype, not the finished portfolio.
-- The central instrument and particle field are procedural; the four worlds are currently represented by selectable project panels, not separate 3D environments.
-- Camera movement and scene-to-scene choreography are not implemented yet.
+- The central instrument and four project dimensions are procedural Three.js scenes: a connected AI lattice, spectral orbital system, mechanical/circuit assembly, and layered creative signal field. Selecting a dimension transitions its visual system into view behind the readable project panel.
+- Scene selection now scales and reveals the corresponding procedural visual system. Full authored camera paths, more elaborate cross-scene transformations, and scroll-linked choreography remain future work.
 - The sound toggle currently creates a very quiet synthesized tone; it is intentionally disabled until a visitor opts in. It will need a more considered sound design or removal before production.
 - No claim is made that mobile frame-rate, thermal behavior, accessibility, or cross-browser behavior has passed device testing.
 - CDN access is required for Three.js and the optional web fonts. The HTML fallback remains available if the Three.js import fails.
