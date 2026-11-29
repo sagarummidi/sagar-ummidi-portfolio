@@ -17,7 +17,7 @@ This directory contains an isolated immersive portfolio prototype. It is intenti
 - One self-contained HTML document.
 - Three.js is loaded as an ES module from jsDelivr (Three.js 0.170.0).
 - Procedural geometry; no downloaded 3D models or image assets.
-- Adaptive renderer pixel ratio and a CSS 2D fallback if WebGL initialization fails.
+- Adaptive renderer pixel ratio, a 30 fps mobile / 60 fps desktop render cap, and a CSS 2D fallback for initialization failure or WebGL context loss.
 - Touch-friendly dimension buttons, modal keyboard focus containment, Escape dismissal, body-scroll locking, focus restoration, semantic navigation, and reduced-motion handling.
 - Existing mineral-paper / deep-pine / muted-teal / clay palette is retained.
 
@@ -37,6 +37,8 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 - Responsive camera presets are rebuilt on viewport resize so the composition can adapt between phone and desktop layouts.
 - The prototype source has been corrected for ES-module scope and duplicate state declarations. GitHub Actions run 19 passed on the prior revision; a fresh run is required for the latest exhibit and accessibility changes.
 - The sound toggle currently creates a quiet synthesized placeholder tone; it is intentionally disabled until a visitor opts in. It needs a more considered original sound design or removal before production.
+- The renderer caps its draw cadence at 30 fps on narrow/mobile layouts and 60 fps on wider layouts; this is a conservative battery/GPU-load measure, not a measured performance guarantee. The existing pixel-ratio cap remains in place.
+- WebGL context loss now switches to the CSS 2D fallback. The fallback is intentionally conservative; automatic GPU-context recovery has not been device-tested.
 - No claim is made that mobile frame-rate, thermal behavior, accessibility, or cross-browser behavior has passed device testing.
 - CDN access is required for Three.js and the optional web fonts. The HTML fallback remains available if the Three.js import fails.
 - Project exhibits now include compact project-format labels and direct links only where the public destination is verified. The SPHEREx site is described as independent student research, not an official NASA result. Private project repositories are not linked or exposed. The Thodu repository link remains withheld pending public-access verification.
