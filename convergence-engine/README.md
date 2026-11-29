@@ -35,7 +35,7 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 - The central instrument and all four project dimensions are procedural Three.js scenes: a connected AI lattice, spectral orbital system, mechanical/circuit assembly, and layered creative signal field.
 - Selecting a dimension now moves the camera toward a dimension-specific position and look target, adjusts the field of view, and reveals the matching visual system. Camera movement is eased and reduced-motion mode applies the destination framing immediately.
 - Responsive camera presets are rebuilt on viewport resize so the composition can adapt between phone and desktop layouts.
-- The prototype source has been corrected for ES-module scope and duplicate state declarations. GitHub Actions run 19 passed on the prior revision; a fresh run is required for the latest exhibit and accessibility changes.
+- The prototype source is checked by GitHub Actions for HTML structure, required controls/content, mobile-rendering safeguards, and JavaScript module syntax. A passing CI run does not replace browser or physical-device testing.
 - The sound toggle currently creates a quiet synthesized placeholder tone; it is intentionally disabled until a visitor opts in. It needs a more considered original sound design or removal before production.
 - The renderer caps its draw cadence at 30 fps on narrow/mobile layouts and 60 fps on wider layouts; this is a conservative battery/GPU-load measure, not a measured performance guarantee. The existing pixel-ratio cap remains in place.
 - WebGL context loss now switches to the CSS 2D fallback. The fallback is intentionally conservative; automatic GPU-context recovery has not been device-tested.
