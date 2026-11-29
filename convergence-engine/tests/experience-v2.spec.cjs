@@ -19,6 +19,11 @@ test('desktop filters, four-field navigation, and project dialog work', async ({
   await details.click();
   await expect(page.locator('#dialog')).toHaveAttribute('aria-hidden', 'false');
   await expect(page.locator('#dialogTitle')).not.toBeEmpty();
+  await expect(page.locator('#dialogClose')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#dialogClose')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#dialogClose')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('#dialog')).toHaveAttribute('aria-hidden', 'true');
   await expect(details).toBeFocused();
