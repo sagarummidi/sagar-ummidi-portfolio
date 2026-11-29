@@ -44,9 +44,11 @@ This audit records what was checked before writing public-facing portfolio copy.
 - Link: https://github.com/sagarummidi/needle3-android-offline
 
 ### 6. Arduino Remote-Controlled Wheelchair
-- No source repository, circuit diagram, photos, or build log reviewed in this audit.
+- User-described as an Arduino remote-controlled wheelchair prototype.
+- No source repository, circuit diagram, photos, build log, component list, control-link details or test results reviewed in this audit.
+- The case study now states only the user-described prototype scope. Do not infer controller, motor driver, wireless protocol, completed functionality or measured performance.
 - Keep as a prototype. Do not claim certification, clinical suitability, safety validation or production readiness.
-- Obtain real hardware photos and a verified component/control description before building a case study.
+- Obtain genuine hardware photos and a verified component/control description before expanding the case study.
 
 ### 7. C Quiz Game
 - Source reviewed: the actual `.c` file in `sagarummidi/Quiz-App-Multiple-choice-questions-with-score-tracking` on `main`.
@@ -55,12 +57,16 @@ This audit records what was checked before writing public-facing portfolio copy.
 - Link: https://github.com/sagarummidi/Quiz-App-Multiple-choice-questions-with-score-tracking
 
 ### 8. Mining Lorry Safety
-- No repository, diagram, photos, or technical notes reviewed in this audit.
-- Keep explicitly labelled as a concept, not a deployed safety system.
+- User-described as a concept focused on distance monitoring and operational awareness around mining-lorry operations.
+- No repository, sensor details, distance thresholds, alert logic, diagram, photos or technical notes reviewed in this audit.
+- The case study now uses that high-level intent but does not claim a specific sensing method, hardware implementation or safety performance.
+- Keep explicitly labelled as a concept, not a deployed or validated safety system.
 
 ### 9. AC Bulb Brightness Controller
-- No repository, circuit diagram, photos, or build log reviewed in this audit.
-- Keep description high-level until circuit topology, control method and safety precautions are verified.
+- User-described as an AC-powered bulb brightness-control project with adjustable brightness.
+- No repository, circuit diagram, component ratings, photos, build log or test results reviewed in this audit.
+- The case study now states only the adjustable-brightness intent. Do not infer phase-angle control, triac/dimmer topology, microcontroller use or any specific circuit.
+- Keep description high-level until circuit topology, control method, isolation/enclosure and mains-safety precautions are verified.
 
 ## Required evidence before detailed case studies
 - Real screenshots or device photographs with permission to publish.
