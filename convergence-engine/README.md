@@ -18,7 +18,7 @@ This directory contains an isolated immersive portfolio prototype. It is intenti
 - Three.js is loaded as an ES module from jsDelivr (Three.js 0.170.0).
 - Procedural geometry; no downloaded 3D models or image assets.
 - Adaptive renderer pixel ratio and a CSS 2D fallback if WebGL initialization fails.
-- Touch-friendly dimension buttons, keyboard Escape to close project panels, focus restoration, semantic navigation, and reduced-motion handling.
+- Touch-friendly dimension buttons, modal keyboard focus containment, Escape dismissal, body-scroll locking, focus restoration, semantic navigation, and reduced-motion handling.
 - Existing mineral-paper / deep-pine / muted-teal / clay palette is retained.
 
 ## Preview locally
@@ -35,18 +35,18 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 - The central instrument and all four project dimensions are procedural Three.js scenes: a connected AI lattice, spectral orbital system, mechanical/circuit assembly, and layered creative signal field.
 - Selecting a dimension now moves the camera toward a dimension-specific position and look target, adjusts the field of view, and reveals the matching visual system. Camera movement is eased and reduced-motion mode applies the destination framing immediately.
 - Responsive camera presets are rebuilt on viewport resize so the composition can adapt between phone and desktop layouts.
-- The prototype source has been corrected for ES-module scope and duplicate state declarations. GitHub Actions run 13 passed: HTML structure/required-content validation and Node ES-module syntax validation both completed successfully.
+- The prototype source has been corrected for ES-module scope and duplicate state declarations. GitHub Actions run 19 passed on the prior revision; a fresh run is required for the latest exhibit and accessibility changes.
 - The sound toggle currently creates a quiet synthesized placeholder tone; it is intentionally disabled until a visitor opts in. It needs a more considered original sound design or removal before production.
 - No claim is made that mobile frame-rate, thermal behavior, accessibility, or cross-browser behavior has passed device testing.
 - CDN access is required for Three.js and the optional web fonts. The HTML fallback remains available if the Three.js import fails.
-- Project descriptions are conservative. Private project repositories are not linked or exposed.
+- Project exhibits now include compact project-format labels and direct links only where the public destination is verified. The SPHEREx site is described as independent student research, not an official NASA result. Private project repositories are not linked or exposed. The Thodu repository link remains withheld pending public-access verification.
 
 ## Next engineering stages
 
 1. Verify the first scene in desktop and mobile browsers, including WebGL failure.
 2. Tune geometry, composition, and responsive camera framing using real device recordings.
 3. Verify and tune the new camera choreography on real desktop and mobile browsers; then develop deeper cross-scene transformations.
-4. Add verified public project links and richer project evidence.
+4. Expand project case studies only when screenshots, repositories, outcomes and project roles can be verified.
 5. Replace the placeholder tone with an original, optional soundscape or remove audio.
 6. Run performance, accessibility, keyboard, touch, and reduced-motion checks before considering publication.
 
