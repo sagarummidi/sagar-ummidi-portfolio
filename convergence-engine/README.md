@@ -32,8 +32,9 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 ## Known limitations — prototype 01
 
 - This is a visual and interaction prototype, not the finished portfolio.
-- The central instrument and four project dimensions are procedural Three.js scenes: a connected AI lattice, spectral orbital system, mechanical/circuit assembly, and layered creative signal field. Selecting a dimension transitions its visual system into view behind the readable project panel.
-- Scene selection now scales and reveals the corresponding procedural visual system. Full authored camera paths, more elaborate cross-scene transformations, and scroll-linked choreography remain future work.
+- The central instrument and all four project dimensions are procedural Three.js scenes: a connected AI lattice, spectral orbital system, mechanical/circuit assembly, and layered creative signal field.
+- Selecting a dimension scales its visual system into view behind the readable project panel. This is a first transition pass, not yet a fully choreographed camera journey.
+- The prototype source has been corrected for ES-module scope and duplicate state declarations; the CI syntax check now targets the extracted `.mjs` module. A successful GitHub Actions run still needs to be confirmed.
 - The sound toggle currently creates a very quiet synthesized tone; it is intentionally disabled until a visitor opts in. It will need a more considered sound design or removal before production.
 - No claim is made that mobile frame-rate, thermal behavior, accessibility, or cross-browser behavior has passed device testing.
 - CDN access is required for Three.js and the optional web fonts. The HTML fallback remains available if the Three.js import fails.
@@ -43,7 +44,7 @@ ES modules and import maps should be tested over HTTP(S), not by opening the fil
 
 1. Verify the first scene in desktop and mobile browsers, including WebGL failure.
 2. Tune geometry, composition, and responsive camera framing using real device recordings.
-3. Implement the four world-specific visual systems and camera transitions.
+3. Develop authored camera paths and more expressive cross-scene transformations.
 4. Add verified public project links and richer project evidence.
 5. Replace the placeholder tone with an original, optional soundscape or remove audio.
 6. Run performance, accessibility, keyboard, touch, and reduced-motion checks before considering publication.
