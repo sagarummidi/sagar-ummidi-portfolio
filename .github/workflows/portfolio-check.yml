@@ -78,3 +78,11 @@ jobs:
           PY
       - name: Check inline JavaScript syntax
         run: node --check /tmp/portfolio-inline.js
+      - name: Package review preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-review-preview
+          path: |
+            index.html
+            favicon.svg
+          retention-days: 3
