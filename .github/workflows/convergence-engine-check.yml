@@ -1,4 +1,4 @@
-name: Convergence Engine prototype checks
+name: Convergence portfolio checks
 
 on:
   push:
@@ -19,110 +19,88 @@ permissions:
   contents: read
 
 jobs:
-  validate-prototype:
+  validate-portfolio:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate original prototype structure and requirements
+      - name: Validate unified portfolio structure and requirements
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
 
-          source = Path("convergence-engine/index.html").read_text(encoding="utf-8")
-
           class Audit(HTMLParser):
               def __init__(self):
                   super().__init__(convert_charrefs=True)
                   self.ids = set()
-                  self.module_parts = []
-                  self.in_module = False
-
-              def handle_starttag(self, tag, attrs):
-                  attrs = dict(attrs)
-                  if attrs.get("id"):
-                      if attrs["id"] in self.ids:
-                          raise SystemExit(f"Duplicate id: {attrs['id']}")
-                      self.ids.add(attrs["id"])
-                  if tag == "script" and attrs.get("type") == "module":
-                      self.in_module = True
-
-              def handle_endtag(self, tag):
-                  if tag == "script":
-                      self.in_module = False
-
-              def handle_data(self, data):
-                  if self.in_module:
-                      self.module_parts.append(data)
-
-          audit = Audit()
-          audit.feed(source)
-          audit.close()
-
-          required_ids = {"world", "enterButton", "worlds", "standard", "contact",
-                          "panelWrap", "panelTitle", "soundToggle"}
-          missing = required_ids - audit.ids
-          if missing:
-              raise SystemExit(f"Missing required IDs: {sorted(missing)}")
-          if len(audit.module_parts) != 1:
-              raise SystemExit("Expected exactly one module script")
-          for required in ("AI &amp; EDGE", "SPACE &amp; EXPLORATION", "ENGINEERING",
-                           "CREATIVE &amp; SOFTWARE", "prefers-reduced-motion",
-                           "aria-modal", "sagarummidi@gmail.com",
-                           "frameInterval=innerWidth<760?1000/30:1000/60",
-                           "webglcontextlost"):
-              if required not in source:
-                  raise SystemExit(f"Missing required prototype content: {required}")
-          Path("/tmp/convergence-engine.mjs").write_text(
-              "\n".join(audit.module_parts), encoding="utf-8")
-          print(f"Original HTML parsed; {len(audit.ids)} unique IDs.")
-
-          v2 = Path("convergence-engine/experience-v2.html").read_text(encoding="utf-8")
-
-          class V2Audit(HTMLParser):
-              def __init__(self):
-                  super().__init__(convert_charrefs=True)
-                  self.ids = set()
-                  self.script = []
+                  self.scripts = []
                   self.in_script = False
+                  self.project_count = 0
+                  self.dimension_count = 0
+                  self.errors = []
 
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
-                  if attrs.get("id"):
-                      if attrs["id"] in self.ids:
-                          raise SystemExit(f"V2 duplicate id: {attrs['id']}")
-                      self.ids.add(attrs["id"])
+                  element_id = attrs.get("id")
+                  if element_id:
+                      if element_id in self.ids:
+                          self.errors.append(f"Duplicate id: {element_id}")
+                      self.ids.add(element_id)
                   if tag == "script" and not attrs.get("src"):
                       self.in_script = True
+                      self.scripts.append([])
+                  if tag == "article" and "project" in attrs.get("class", "").split():
+                      self.project_count += 1
+                  if attrs.get("data-dimension"):
+                      self.dimension_count += 1
 
               def handle_endtag(self, tag):
                   if tag == "script":
                       self.in_script = False
 
               def handle_data(self, data):
-                  if self.in_script:
-                      self.script.append(data)
+                  if self.in_script and self.scripts:
+                      self.scripts[-1].append(data)
 
-          v2audit = V2Audit()
-          v2audit.feed(v2)
-          v2audit.close()
-          for required in ("work", "about", "contact", "projectGrid", "dialog",
-                           "progress", "field", "prefers-reduced-motion"):
-              if required not in v2audit.ids and required not in v2:
-                  raise SystemExit(f"V2 missing required feature: {required}")
-          if len(v2audit.script) != 1:
-              raise SystemExit("V2 must contain one inline application script")
-          Path("/tmp/convergence-engine-v2.js").write_text(
-              "\n".join(v2audit.script), encoding="utf-8")
-          print(f"V2 HTML parsed; {len(v2audit.ids)} unique IDs; inline script extracted.")
+          for filename in ("convergence-engine/index.html",
+                           "convergence-engine/experience-v2.html"):
+              source = Path(filename).read_text(encoding="utf-8")
+              audit = Audit()
+              audit.feed(source)
+              audit.close()
+              if audit.errors:
+                  raise SystemExit("; ".join(audit.errors))
+              required_ids = {"top", "work", "about", "contact", "projectGrid",
+                              "dialog", "filterStatus", "field", "progress"}
+              missing = required_ids - audit.ids
+              if missing:
+                  raise SystemExit(f"{filename}: missing IDs {sorted(missing)}")
+              if audit.project_count != 11:
+                  raise SystemExit(f"{filename}: expected 11 projects, found {audit.project_count}")
+              if audit.dimension_count != 4:
+                  raise SystemExit(f"{filename}: expected four dimensions, found {audit.dimension_count}")
+              if len(audit.scripts) != 1:
+                  raise SystemExit(f"{filename}: expected one inline application script")
+              for required in ("prefers-reduced-motion", "aria-live", "aria-pressed",
+                               "sagarummidi@gmail.com", "data-category"):
+                  if required not in source:
+                      raise SystemExit(f"{filename}: missing required feature {required}")
+              Path("/tmp/" + Path(filename).name + ".js").write_text(
+                  "\n".join(audit.scripts[0]), encoding="utf-8")
+              print(f"{filename}: {len(audit.ids)} unique IDs, 11 projects, four dimensions.")
+
+          index = Path("convergence-engine/index.html").read_bytes()
+          v2 = Path("convergence-engine/experience-v2.html").read_bytes()
+          if index != v2:
+              raise SystemExit("Directory homepage and comparison page must remain identical.")
           PY
       - name: Check JavaScript syntax
         run: |
-          node --check /tmp/convergence-engine.mjs
-          node --check /tmp/convergence-engine-v2.js
+          node --check /tmp/index.html.js
+          node --check /tmp/experience-v2.html.js
       - name: Install browser test dependencies
         run: |
           npm install --no-save @playwright/test
