@@ -96,11 +96,12 @@
     document.getElementById("enterButton").addEventListener("click",()=>{document.getElementById("worlds").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});document.getElementById("sceneState").textContent="FIELD ACTIVE / SELECT A DIMENSION";});
     document.getElementById("soundToggle").addEventListener("click",async()=>{const button=document.getElementById("soundToggle");if(!soundOn){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("Audio unavailable");audioContext=new AC();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.value=55;gain.gain.value=.012;osc.connect(gain).connect(audioContext.destination);osc.start();soundOn=true;button.textContent="SOUND ON";button.setAttribute("aria-pressed","true");}catch{button.textContent="SOUND UNAVAILABLE";}}else{if(audioContext){await audioContext.close();audioContext=null;}soundOn=false;button.textContent="SOUND OFF";button.setAttribute("aria-pressed","false");}});
     const canvas=document.getElementById("world");
-    let renderer,scene,camera,core,ringGroup,particles,frame=0,clock=0,sceneTarget=0;
+    let renderer,scene,camera,core,ringGroup,particles,frame=0,clock=0;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
     const worldVisuals=[];
     const materialList=[];
-    const mat=(color,opacity=1,wireframe=false)=>{const m=new THREE.MeshStandardMaterial({color,metalness:.58,roughness:.34,transparent:opacity<1,opacity,wireframe});materialList.push(m);return m;};
+    let THREERef=null;
+    const mat=(color,opacity=1,wireframe=false)=>{const m=new THREERef.MeshStandardMaterial({color,metalness:.58,roughness:.34,transparent:opacity<1,opacity,wireframe});materialList.push(m);return m;};
     function makeWorldVisuals(THREE){
       const sharedLine=(points,color=0xa9c9b7,opacity=.52)=>{
         const geometry=new THREE.BufferGeometry().setFromPoints(points.map(p=>new THREE.Vector3(...p)));
