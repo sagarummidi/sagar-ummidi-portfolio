@@ -175,13 +175,14 @@
       camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
       camera.position.set(innerWidth<760?.25:1.1,.12,10);
       const lookTarget=new THREE.Vector3(0,0,0);
-      const cameraPresets={
+      const makeCameraPresets=()=>({
         home:{position:new THREE.Vector3(innerWidth<760?.25:1.1,.12,10),look:new THREE.Vector3(0,0,0),fov:38},
         ai:{position:new THREE.Vector3(innerWidth<760?.45:2.05,.5,7.4),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:34},
         space:{position:new THREE.Vector3(innerWidth<760?.1:1.45,1.35,7.8),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:36},
         engineering:{position:new THREE.Vector3(innerWidth<760?.5:2.45,-.35,7.2),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:33},
         creative:{position:new THREE.Vector3(innerWidth<760?.05:1.55,.8,8.2),look:new THREE.Vector3(innerWidth<760?.75:2.15,0,0),fov:39}
-      };
+      });
+      const cameraPresets=makeCameraPresets();
       let currentFov=38;
       scene.add(new THREE.AmbientLight(0xb8d5c4,1.35));
       const key=new THREE.PointLight(0xd8a18a,22,30);key.position.set(3,3,5);scene.add(key);
@@ -195,7 +196,7 @@
       const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
       particles=new THREE.Points(geo,new THREE.PointsMaterial({color:0xb8cdbf,size:.018,transparent:true,opacity:.48,sizeAttenuation:true}));scene.add(particles);
       makeWorldVisuals(THREE);
-      const resize=()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.1:1.5));renderer.setSize(innerWidth,innerHeight);worldVisuals.forEach(g=>g.position.x=innerWidth<760?.75:2.15);cameraPresets.home.position.set(innerWidth<760?.25:1.1,.12,10);cameraPresets.home.look.set(0,0,0);for(const key of ["ai","space","engineering","creative"]){cameraPresets[key].position.x=innerWidth<760?.25:cameraPresets[key].position.x;cameraPresets[key].look.x=innerWidth<760?.75:2.15;}};
+      const resize=()=>{if(!renderer)return;camera.aspect=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<760?1.1:1.5));renderer.setSize(innerWidth,innerHeight);worldVisuals.forEach(g=>g.position.x=innerWidth<760?.75:2.15);Object.assign(cameraPresets,makeCameraPresets());};
       window.addEventListener("resize",resize,{passive:true});
       let last=0;
       const animate=(now=0)=>{
