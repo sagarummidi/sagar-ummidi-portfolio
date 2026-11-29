@@ -40,9 +40,9 @@ Serve the repository root with a static HTTP server and open `/convergence-engin
 
 ## Validation status
 
-The previous page revision passed GitHub Actions run #55 for HTML checks, JavaScript syntax, and Chromium desktop/mobile smoke tests. This unified revision changes the canvas interaction, makes the unified page the directory homepage, and extends the tests to cover all four dimensions and the root route. Those latest changes must pass CI before this revision is considered validated.
+The previous page revision passed GitHub Actions run #55 for HTML checks, JavaScript syntax, and Chromium desktop/mobile smoke tests. This unified revision changes the canvas interaction, makes the unified page the directory homepage, and extends the tests to cover all four dimensions and the root route. The unified revision passed GitHub Actions run #67, including the updated structural checks, JavaScript syntax checks, and Chromium desktop/mobile browser tests.
 
-Automated Chromium smoke tests do not replace physical-device testing on the user's Android phone, screen-reader testing, or broader cross-browser checks. The Render review deployment may lag the branch until a new deployment is confirmed live; do not treat an older preview as this revision.
+Automated Chromium smoke tests do not replace physical-device testing on the user's Android phone, screen-reader testing, or broader cross-browser checks. The current Render review deployment is still on the earlier commit `be72c7e5bde75510faebb64422df7ac89702cdc6`, so it does not yet show this unified revision. Do not treat that older preview as this revision.
 
 ## Publication boundary
 
