@@ -41,9 +41,9 @@ This audit records what was checked before writing public-facing portfolio copy.
 - Obtain real hardware photos and a verified component/control description before building a case study.
 
 ### 7. C Quiz Game
-- Source reviewed: `sagarummidi/Quiz-App-Multiple-choice-questions-with-score-tracking` README on `main`.
-- README describes a multiple-choice quiz, one question at a time, answer selection and final score.
-- The README calls it an interactive quiz application and mentions frontend skills; confirm actual implementation language before stating it is a C console application.
+- Source reviewed: the actual `.c` file in `sagarummidi/Quiz-App-Multiple-choice-questions-with-score-tracking` on `main`.
+- The source defines a `Question` structure, stores three multiple-choice questions, prints four options, accepts A/B/C/D input, normalizes lowercase input with `toupper`, tracks correct answers and prints the final score.
+- This verifies the C console implementation and score-tracking description used on the portfolio card.
 - Link: https://github.com/sagarummidi/Quiz-App-Multiple-choice-questions-with-score-tracking
 
 ### 8. Mining Lorry Safety
