@@ -68,7 +68,7 @@ jobs:
                            "aria-modal", "sagarummidi@gmail.com"):
               if required not in source:
                   raise SystemExit(f"Missing required prototype content: {required}")
-          Path("/tmp/convergence-engine.js").write_text(
+          Path("/tmp/convergence-engine.mjs").write_text(
               "\n".join(audit.module_parts), encoding="utf-8")
           print(f"HTML parsed; {len(audit.ids)} unique IDs; module script extracted.")
           PY
