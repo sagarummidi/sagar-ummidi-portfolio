@@ -12,6 +12,12 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   fs.mkdirSync('artifacts', { recursive: true });
   console.log('CONVERGENCE_RENDERER_DESKTOP=' + await page.locator('#stage').getAttribute('data-renderer'));
   await page.waitForTimeout(1200);
+  await expect.poll(() => page.locator('#world-canvas').getAttribute('data-project-points')).not.toBeNull();
+  const firstNode = await page.evaluate(() => document.querySelector('#world-canvas').dataset.projectPoints.split('|')[0].split(',').map(Number));
+  const canvasRect = await page.locator('#world-canvas').boundingBox();
+  await page.mouse.click(canvasRect.x + firstNode[0], canvasRect.y + firstNode[1]);
+  await expect(page.locator('.project[data-project-index="0"]')).toHaveClass(/is-selected/);
+  await expect(page.locator('#interaction-status')).toContainText('Selected');
   await page.screenshot({ path: 'artifacts/convergence-desktop.png', fullPage: true, animations: 'disabled' });
   const cases = [
     ['space', /A wider/i, 'SPHEREx Explorer'],
