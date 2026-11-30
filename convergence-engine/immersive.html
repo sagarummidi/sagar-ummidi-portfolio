@@ -64,7 +64,7 @@ main{min-height:100svh}.world{position:relative;min-height:100svh;display:grid;g
 </main>
 <footer><span>© 2026 Sagar Ummidi</span><span>Convergence / Interactive portfolio study</span></footer>
 <script type="module">
-import * as THREE from 'three';
+let THREE;try{THREE=await import('three');}catch(error){document.querySelector('#fallback').classList.add('visible');document.querySelector('#world-canvas').hidden=true;}if(THREE){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=document.querySelector('#world-canvas'),stage=document.querySelector('#stage'),fallback=document.querySelector('#fallback');
 const fieldName=document.querySelector('#field-name'),heading=document.querySelector('#exhibit-heading'),intro=document.querySelector('#exhibit-intro'),subtitle=document.querySelector('#exhibit-subtitle'),copy=document.querySelector('#exhibit-copy'),projectList=document.querySelector('#project-list');
@@ -101,6 +101,7 @@ function animate(){raf=requestAnimationFrame(animate);if(document.hidden)return;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else{clock.getDelta();animate();}});
 }catch(error){fallback.classList.add('visible');canvas.hidden=true;console.warn('3D renderer unavailable; accessible project content remains active.',error);}
 setWorld('ai');
+}
 </script>
 </body>
 </html>
