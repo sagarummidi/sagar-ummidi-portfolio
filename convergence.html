@@ -64,19 +64,20 @@ main{min-height:100svh}.world{position:relative;min-height:100svh;display:grid;g
 </main>
 <footer><span>© 2026 Sagar Ummidi</span><span>Convergence / Interactive portfolio study</span></footer>
 <script type="module">
-let THREE;try{THREE=await import('three');}catch(error){
-document.querySelector('#fallback').classList.add('visible');document.querySelector('#world-canvas').hidden=true;
-const fallbackWorlds={
+const universalWorlds={
 ai:{name:'01 — AI & SOFTWARE',heading:'Intelligence,<br><em>made tangible.</em>',intro:'Experiments in local intelligence, AI-assisted application building and interfaces that make complex systems easier to use.',subtitle:'The edge of computation',copy:'This field explores local inference, practical AI workflows and the craft of turning model capability into useful tools.',projects:[['IN PROGRESS · ANDROID','PocketPal / Needle 3','An Android-focused offline AI experiment exploring private, on-device model use.'],['SUBMITTED · AI APPLICATION','Meta AI App Builder','An AI application-building project submitted through the Meta AI App Builder programme.'],['PRIVATE · AI APPLICATION','NVIDIA × Nebius AI App Builder','AI application-building work associated with the NVIDIA × Nebius programme.']]},
 space:{name:'02 — SPACE',heading:'A wider<br><em>perspective.</em>',intro:'Exploration through public observation data, scientific questions and tools that make space research approachable.',subtitle:'Signals from beyond',copy:'This field presents independent student exploration with scientific caveats kept visible.',projects:[['PUBLIC SITE · INDEPENDENT RESEARCH','SPHEREx Explorer','A student-built interface for exploring public SPHEREx observations; not an official NASA finding.'],['CHALLENGE RESEARCH','Planet X Challenge Research','Challenge-based research connected to NASA Space Apps and the Planet X challenge.']]},
 engineering:{name:'03 — ENGINEERING',heading:'Ideas meet<br><em>matter.</em>',intro:'Physical prototypes and concepts that explore how software, electronics and engineering can address practical problems.',subtitle:'From signal to system',copy:'These projects are presented at their actual level of maturity: prototypes and concepts, not certified or deployed products.',projects:[['PROTOTYPE · ARDUINO','Remote-Controlled Wheelchair','A remote-controlled mobility prototype. Not a certified medical or mobility device.'],['CONCEPT · INDUSTRIAL SAFETY','Mining Lorry Safety','An early engineering concept focused on safety around mining lorries.'],['ELECTRONICS · PROJECT','AC Bulb Brightness Controller','An electronics project exploring controllable AC bulb brightness.']]},
 creative:{name:'04 — CREATIVE',heading:'Make room<br>for <em>wonder.</em>',intro:'Visual storytelling, creative software and digital experiences that turn technical possibility into human connection.',subtitle:'A language for ideas',copy:'This field connects interactive software, visual experiments and storytelling across digital formats.',projects:[['CHALLENGE PROJECT','Thodu Child Safety','A bilingual missing-children safety front-end prototype developed for the Pushkaralu challenge.'],['COMPLETED · C','C Quiz Game','A compact quiz game built around C-language logic and score tracking.'],['ONGOING · VIDEO','Beyond Pixels','A shared creative-video identity across Instagram and YouTube.']]}
 };
-document.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',()=>{
-const key=button.dataset.world,data=fallbackWorlds[key];document.querySelectorAll('[data-world]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+function renderUniversalWorld(key){
+const data=universalWorlds[key];if(!data)return;
+document.querySelectorAll('[data-world]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.world===key)));
 document.querySelector('#field-name').textContent=data.name;document.querySelector('#exhibit-heading').innerHTML=data.heading;document.querySelector('#exhibit-intro').textContent=data.intro;document.querySelector('#exhibit-subtitle').textContent=data.subtitle;document.querySelector('#exhibit-copy').textContent=data.copy;document.querySelector('#project-list').innerHTML=data.projects.map(p=>'<article class="project"><small>'+p[0]+'</small><h3>'+p[1]+'</h3><p>'+p[2]+'</p></article>').join('');
-}));
-}if(THREE){
+}
+document.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',()=>renderUniversalWorld(button.dataset.world)));
+let THREE;try{THREE=await import('three');}catch(error){document.querySelector('#fallback').classList.add('visible');document.querySelector('#world-canvas').hidden=true;}
+if(THREE){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=document.querySelector('#world-canvas'),stage=document.querySelector('#stage'),fallback=document.querySelector('#fallback');
 const fieldName=document.querySelector('#field-name'),heading=document.querySelector('#exhibit-heading'),intro=document.querySelector('#exhibit-intro'),subtitle=document.querySelector('#exhibit-subtitle'),copy=document.querySelector('#exhibit-copy'),projectList=document.querySelector('#project-list');
