@@ -18,6 +18,9 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await page.mouse.click(canvasRect.x + firstNode[0], canvasRect.y + firstNode[1]);
   await expect(page.locator('.project[data-project-index="0"]')).toHaveClass(/is-selected/);
   await expect(page.locator('#interaction-status')).toContainText('Selected');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(page.locator('#main-title')).toBeInViewport();
+  await page.waitForTimeout(100);
   await page.screenshot({ path: 'artifacts/convergence-desktop.png', fullPage: true, animations: 'disabled' });
   const cases = [
     ['space', /A wider/i, 'SPHEREx Explorer'],
