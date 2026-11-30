@@ -76,7 +76,7 @@ document.querySelectorAll('[data-world]').forEach(item=>item.setAttribute('aria-
 document.querySelector('#field-name').textContent=data.name;document.querySelector('#exhibit-heading').innerHTML=data.heading;document.querySelector('#exhibit-intro').textContent=data.intro;document.querySelector('#exhibit-subtitle').textContent=data.subtitle;document.querySelector('#exhibit-copy').textContent=data.copy;document.querySelector('#project-list').innerHTML=data.projects.map(p=>'<article class="project"><small>'+p[0]+'</small><h3>'+p[1]+'</h3><p>'+p[2]+'</p></article>').join('');
 }
 document.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',()=>renderUniversalWorld(button.dataset.world)));
-let THREE;try{THREE=await import('three');}catch(error){document.querySelector('#fallback').classList.add('visible');document.querySelector('#world-canvas').hidden=true;}
+let THREE;try{THREE=await import('three');}catch(error){document.querySelector('#fallback').classList.add('visible');document.querySelector('#world-canvas').hidden=true;document.querySelector('#stage').dataset.renderer='fallback';}
 if(THREE){
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=document.querySelector('#world-canvas'),stage=document.querySelector('#stage'),fallback=document.querySelector('#fallback');
@@ -105,14 +105,14 @@ root.add(new THREE.AmbientLight(0xffffff,1.25));const keyLight=new THREE.PointLi
 function setWorld(key){active=key;const data=worlds[key];document.querySelectorAll('[data-world]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.world===key)));fieldName.textContent=data.name;heading.innerHTML=data.heading;intro.textContent=data.intro;subtitle.textContent=data.subtitle;copy.textContent=data.copy;projectList.innerHTML=data.projects.map(p=>'<article class="project"><small>'+p[0]+'</small><h3>'+p[1]+'</h3><p>'+p[2]+'</p></article>').join('');buildWorld(key);}
 document.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',()=>setWorld(button.dataset.world)));
 try{
-renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.25:1.6));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>700,alpha:true,powerPreference:'low-power'});stage.dataset.renderer='threejs';renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.25:1.6));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,8.4);root=new THREE.Group();scene.add(root);clock=new THREE.Clock();scene.add(new THREE.HemisphereLight(0xdbe9dc,0x17231f,1.1));buildWorld(active);
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
 resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);resize();
 const pointerDown=e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);};const pointerMove=e=>{if(!dragging)return;root.rotation.y+=(e.clientX-lastX)*.006;root.rotation.x+=(e.clientY-lastY)*.004;lastX=e.clientX;lastY=e.clientY;};const pointerUp=()=>{dragging=false;};canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
 function animate(){raf=requestAnimationFrame(animate);if(document.hidden)return;const delta=Math.min(clock.getDelta(),.04);if(!reduced&&!dragging){root.rotation.y+=delta*.09;root.rotation.x+=(0-root.rotation.x)*delta*.35;}renderer.render(scene,camera);}animate();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else{clock.getDelta();animate();}});
-}catch(error){fallback.classList.add('visible');canvas.hidden=true;console.warn('3D renderer unavailable; accessible project content remains active.',error);}
+}catch(error){stage.dataset.renderer='fallback';fallback.classList.add('visible');canvas.hidden=true;console.warn('3D renderer unavailable; accessible project content remains active.',error);}
 setWorld('ai');
 }
 </script>
