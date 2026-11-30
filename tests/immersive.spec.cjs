@@ -37,6 +37,11 @@ test('four environments update the exhibit and keep projects discoverable', asyn
     await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', expectedNodes);
   }
   await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
+  const firstProject = page.locator('#project-list .project').first();
+  await firstProject.focus();
+  await page.keyboard.press('Enter');
+  await expect(firstProject).toHaveAttribute('aria-pressed', 'true');
+  await expect(firstProject).toHaveClass(/is-selected/);
 });
 
 test('mobile layout avoids horizontal overflow and preserves non-WebGL content', async ({ page }) => {
@@ -55,6 +60,9 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   await page.locator('[data-world="engineering"]').click();
   await expect(page.locator('#project-list')).toContainText('Mining Lorry Safety');
   await expect(page.locator('#project-list')).toContainText('AC Bulb Brightness Controller');
+  const projectCard = page.locator('#project-list .project').nth(1);
+  await projectCard.click();
+  await expect(projectCard).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', '3');
   fs.mkdirSync('artifacts', { recursive: true });
   await page.screenshot({ path: 'artifacts/convergence-mobile.png', fullPage: true, animations: 'disabled' });
