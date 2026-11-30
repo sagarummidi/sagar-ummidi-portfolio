@@ -1,9 +1,12 @@
 name: Portfolio static checks
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
-      - redesign/convergence-field
+      - portfolio/daylight-industrial-monograph
   workflow_dispatch:
 
 permissions:
@@ -28,7 +31,6 @@ jobs:
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-          import re
 
           source = Path("index.html").read_text(encoding="utf-8")
 
@@ -36,8 +38,10 @@ jobs:
               def __init__(self):
                   super().__init__(convert_charrefs=True)
                   self.ids = set()
+                  self.project_count = 0
                   self.script_parts = []
                   self.in_script = False
+                  self.skip_link = False
 
               def handle_starttag(self, tag, attrs):
                   values = dict(attrs)
@@ -46,6 +50,11 @@ jobs:
                       if element_id in self.ids:
                           raise SystemExit(f"Duplicate id: {element_id}")
                       self.ids.add(element_id)
+                  classes = values.get("class", "").split()
+                  if tag == "article" and "project" in classes:
+                      self.project_count += 1
+                  if tag == "a" and "skip" in classes and values.get("href") == "#main":
+                      self.skip_link = True
                   if tag == "script":
                       self.in_script = True
 
@@ -61,28 +70,116 @@ jobs:
           audit.feed(source)
           audit.close()
 
-          required_ids = {"main", "top", "work", "approach", "about", "contact", "field-canvas"}
+          required_ids = {"main", "top", "work", "approach", "about", "contact", "theme-toggle", "year"}
           missing = required_ids - audit.ids
           if missing:
               raise SystemExit(f"Missing required IDs: {sorted(missing)}")
-
-          featured = len(re.findall(r'<article class="project-card reveal"', source))
-          compact = len(re.findall(r'<article class="list-project reveal"', source))
-          if featured + compact != 9:
-              raise SystemExit(f"Expected 9 projects, found {featured + compact}")
-
+          if audit.project_count != 9:
+              raise SystemExit(f"Expected 9 project cards, found {audit.project_count}")
+          if not audit.skip_link:
+              raise SystemExit("Missing keyboard skip link to #main")
+          if 'name="viewport"' not in source:
+              raise SystemExit("Missing responsive viewport metadata")
+          if "@media(max-width:390px)" not in source:
+              raise SystemExit("Missing narrow-screen breakpoint")
+          if "prefers-reduced-motion:reduce" not in source:
+              raise SystemExit("Missing reduced-motion support")
           if not audit.script_parts:
               raise SystemExit("No inline JavaScript found")
           Path("/tmp/portfolio-inline.js").write_text("\n".join(audit.script_parts), encoding="utf-8")
-          print(f"HTML parsed; {len(audit.ids)} unique IDs; {featured + compact} projects found.")
+          print(f"HTML parsed; {len(audit.ids)} unique IDs; {audit.project_count} project cards found.")
           PY
-      - name: Check inline JavaScript syntax
-        run: node --check /tmp/portfolio-inline.js
-      - name: Package review preview
+      - name: Install Chromium for responsive browser checks
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run responsive browser checks and capture screenshots
+        run: |
+          python -m http.server 4173 >/tmp/portfolio-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs/promises';
+
+          const browser = await chromium.launch({ headless: true });
+          const failures = [];
+          await fs.mkdir('artifacts/portfolio', { recursive: true });
+
+          for (const width of [375, 390, 768, 1440]) {
+            const page = await browser.newPage({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
+            await page.goto('http://127.0.0.1:4173', { waitUntil: 'networkidle' });
+            await page.screenshot({ path: `artifacts/portfolio/${width}px.png`, fullPage: true });
+            const metrics = await page.evaluate(() => ({
+              viewport: window.innerWidth,
+              document: document.documentElement.scrollWidth,
+              cards: document.querySelectorAll('article.project').length,
+              main: Boolean(document.querySelector('main#main')),
+              skip: Boolean(document.querySelector('a.skip[href="#main"]'))
+            }));
+            if (metrics.document > metrics.viewport) failures.push(`${width}px horizontal overflow: ${metrics.document}px document`);
+            if (metrics.cards !== 9) failures.push(`${width}px expected 9 project cards, found ${metrics.cards}`);
+            if (!metrics.main) failures.push(`${width}px main landmark missing`);
+            if (!metrics.skip) failures.push(`${width}px skip link missing`);
+
+            if (width === 375) {
+              await page.keyboard.press('Tab');
+              const skipFocused = await page.evaluate(() => document.activeElement.matches('a.skip'));
+              if (!skipFocused) failures.push('Homepage skip link is not the first keyboard focus target');
+              await page.keyboard.press('Enter');
+              if (await page.evaluate(() => location.hash !== '#main')) failures.push('Homepage skip link did not navigate to main content');
+              const before = await page.locator('html').getAttribute('data-theme');
+              await page.getByRole('button', { name: /dark|light/i }).click();
+              const after = await page.locator('html').getAttribute('data-theme');
+              if (before === after) failures.push('Theme toggle did not change the active theme');
+              await page.screenshot({ path: 'artifacts/portfolio/375px-dark.png', fullPage: true });
+            }
+            console.log(JSON.stringify({ width, ...metrics }));
+            await page.close();
+          }
+
+          for (const width of [375, 390, 768, 1440]) {
+            const page = await browser.newPage({ viewport: { width, height: 1000 }, deviceScaleFactor: 1 });
+            await page.goto('http://127.0.0.1:4173/case-studies.html', { waitUntil: 'networkidle' });
+            const metrics = await page.evaluate(() => ({
+              viewport: window.innerWidth,
+              document: document.documentElement.scrollWidth,
+              studies: document.querySelectorAll('section.study').length,
+              headings: document.querySelectorAll('section.study h2').length,
+              main: Boolean(document.querySelector('main#main')),
+              skip: Boolean(document.querySelector('a.skip[href="#main"]'))
+            }));
+            if (metrics.document > metrics.viewport) failures.push(`case studies ${width}px horizontal overflow: ${metrics.document}px document`);
+            if (metrics.studies !== 9) failures.push(`case studies expected 9 sections, found ${metrics.studies}`);
+            if (metrics.headings !== 9) failures.push(`case studies expected 9 headings, found ${metrics.headings}`);
+            if (!metrics.main) failures.push(`case studies ${width}px main landmark missing`);
+            if (!metrics.skip) failures.push(`case studies ${width}px skip link missing`);
+            if (width === 375) {
+              await page.keyboard.press('Tab');
+              const skipFocused = await page.evaluate(() => document.activeElement.matches('a.skip'));
+              if (!skipFocused) failures.push('Case-studies skip link is not the first keyboard focus target');
+              await page.keyboard.press('Enter');
+              if (await page.evaluate(() => location.hash !== '#main')) failures.push('Case-studies skip link did not navigate to main content');
+            }
+            if (width === 375 || width === 1440) {
+              await page.screenshot({ path: `artifacts/portfolio/case-studies-${width}px.png`, fullPage: true });
+            }
+            console.log(JSON.stringify({ page: 'case-studies', width, ...metrics }));
+            await page.close();
+          }
+
+          await browser.close();
+          if (failures.length) {
+            console.error(failures.join('\n'));
+            process.exit(1);
+          }
+          JS
+      - name: Upload responsive screenshots
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portfolio-review-preview
-          path: |
-            index.html
-            favicon.svg
-          retention-days: 3
+          name: portfolio-responsive-review
+          path: artifacts/portfolio/
+          if-no-files-found: ignore
+      - name: Check inline JavaScript syntax
+        run: node --check /tmp/portfolio-inline.js
