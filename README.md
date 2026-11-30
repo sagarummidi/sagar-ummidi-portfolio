@@ -30,6 +30,8 @@ See [PROJECT_EVIDENCE_AUDIT.md](PROJECT_EVIDENCE_AUDIT.md) for the source-review
 
 ## Validation
 
-The latest portfolio head before this README correction passed the GitHub Actions `Portfolio static checks` workflow. The run validated HTML structure and portfolio content, completed Chromium responsive browser checks and screenshot capture, and checked inline JavaScript syntax.
+The latest documented review head, `da84582951006c009eeeec37efcdf24f569e0ee2`, passed GitHub Actions [Portfolio static checks — run #68](https://github.com/sagarummidi/sagar-ummidi-portfolio/actions/runs/46331311364).
 
-A new workflow run should be used to validate any subsequent changes before the draft is considered ready for review.
+The successful workflow validated HTML structure and portfolio content, completed Chromium responsive browser checks and screenshot capture, and checked inline JavaScript syntax. Browser checks cover the homepage and case studies at 375px, 390px, 768px and 1440px; the narrow-screen checks include keyboard skip-link and theme-toggle behavior.
+
+This README update is a documentation-only change made after that successful run. Run the workflow again on the updated head before treating the branch as fully revalidated.
