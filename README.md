@@ -1,29 +1,35 @@
 # Sagar Ummidi — Portfolio
 
-A responsive, static portfolio using semantic HTML, CSS and vanilla JavaScript. The visual system is custom-built around a warm mineral-paper palette, deep pine, muted teal and clay accents.
+A responsive, evidence-led engineering portfolio built with semantic HTML, CSS and vanilla JavaScript.
 
-## Preview branch
+## Current review branch
 
-The current redesign is being developed on `redesign/convergence-field`. The live `main` branch is not changed by this work.
+The Daylight Industrial Monograph redesign is being developed on `portfolio/daylight-industrial-monograph` and reviewed in [draft PR #3](https://github.com/sagarummidi/sagar-ummidi-portfolio/pull/3).
 
-## Live deployment
+The redesign has **not** been merged to `main`. The existing GitHub Pages site remains unchanged until the owner explicitly approves a merge.
 
-The existing GitHub Actions workflow deploys the repository root from `main` to GitHub Pages. It does not deploy this review branch, so the redesign will not replace the live portfolio until it is merged.
+## Preview
+
+For a local preview, open `index.html` in a modern browser. The site has no build step or package installation requirement. Google Fonts are optional; system fallbacks are included.
 
 ## Design and implementation
 
-- Custom editorial layout with responsive desktop and mobile compositions
-- Procedural canvas topology in the hero; no WebGL, framework or animation dependency
-- CSS/SVG project diagrams instead of stock imagery
-- Project category filters, scroll progress and section reveals
-- Keyboard-visible focus states, skip link and reduced-motion fallback
-- Canvas animation pauses when the hero is off-screen or the browser tab is hidden
-- No build step or package installation required
+- Editorial, mobile-first layout with warm paper, charcoal and restrained clay accents
+- Responsive project index and separate evidence-led case studies
+- Light/dark theme toggle on the home page
+- Semantic HTML, keyboard-visible focus, skip link and reduced-motion support
+- Responsive layouts checked at 375px, 390px, 768px and 1440px
+- Inline JavaScript syntax validation
+- No framework, external runtime or package installation required
 
-## Content notes
+## Project evidence policy
 
-Project descriptions distinguish public repositories, private repositories, hackathon submissions, prototypes and concepts. No competition wins, production deployments or measured impact are claimed. The public contact email is shown as supplied.
+Project descriptions distinguish public work, private work, submissions, prototypes and concepts. Repository documentation is not treated as proof of deployment or production readiness. The case studies identify known limitations and evidence still needed. No awards, measured impact, production deployments or team contributions are invented.
 
-## Local preview
+See [PROJECT_EVIDENCE_AUDIT.md](PROJECT_EVIDENCE_AUDIT.md) for the source-review record and publication boundaries.
 
-Open `index.html` in a modern browser. The only optional network dependency is Google Fonts; system font fallbacks are included.
+## Validation
+
+The latest portfolio head before this README correction passed the GitHub Actions `Portfolio static checks` workflow. The run validated HTML structure and portfolio content, completed Chromium responsive browser checks and screenshot capture, and checked inline JavaScript syntax.
+
+A new workflow run should be used to validate any subsequent changes before the draft is considered ready for review.
