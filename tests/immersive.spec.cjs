@@ -1,10 +1,16 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs');
 
 test('four environments update the exhibit and keep projects discoverable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto('http://127.0.0.1:4173/convergence.html');
   await expect(page.getByRole('heading', { name: /Systems in convergence/i })).toBeVisible();
   await expect(page.locator('[data-world="ai"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
+  fs.mkdirSync('artifacts', { recursive: true });
+  console.log('CONVERGENCE_RENDERER_DESKTOP=' + await page.locator('#stage').getAttribute('data-renderer'));
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'artifacts/convergence-desktop.png', fullPage: true, animations: 'disabled' });
   const cases = [
     ['space', /A wider/i, 'SPHEREx Explorer'],
     ['engineering', /Ideas meet/i, 'Remote-Controlled Wheelchair'],
@@ -24,6 +30,8 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('http://127.0.0.1:4173/convergence.html');
   await expect(page.locator('[data-world="space"]')).toBeVisible();
+  await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
+  console.log('CONVERGENCE_RENDERER_MOBILE=' + await page.locator('#stage').getAttribute('data-renderer'));
   const dimensions = await page.locator('[data-world]').count();
   expect(dimensions).toBe(4);
   const widths = await page.evaluate(() => ({
@@ -34,4 +42,6 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   await page.locator('[data-world="engineering"]').click();
   await expect(page.locator('#project-list')).toContainText('Mining Lorry Safety');
   await expect(page.locator('#project-list')).toContainText('AC Bulb Brightness Controller');
+  fs.mkdirSync('artifacts', { recursive: true });
+  await page.screenshot({ path: 'artifacts/convergence-mobile.png', fullPage: true, animations: 'disabled' });
 });
