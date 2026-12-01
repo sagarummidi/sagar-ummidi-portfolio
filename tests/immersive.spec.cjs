@@ -82,6 +82,17 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   await projectCard.getByRole('button', { name: /Locate in 3D scene/i }).click();
   await expect(projectCard).toHaveClass(/is-selected/);
   await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', '3');
+  if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
+    await page.waitForTimeout(400);
+    const labelsInsideScene = await page.evaluate(() => {
+      const scene = document.querySelector('#world-canvas').getBoundingClientRect();
+      return Array.from(document.querySelectorAll('#hotspot-layer .hotspot-button:not([hidden])')).every(button => {
+        const box = button.getBoundingClientRect();
+        return box.left >= scene.left - 1 && box.right <= scene.right + 1 && box.top >= scene.top - 1 && box.bottom <= scene.bottom + 1;
+      });
+    });
+    expect(labelsInsideScene).toBe(true);
+  }
   fs.mkdirSync('artifacts', { recursive: true });
   await page.screenshot({ path: 'artifacts/convergence-mobile.png', fullPage: true, animations: 'disabled' });
 });
