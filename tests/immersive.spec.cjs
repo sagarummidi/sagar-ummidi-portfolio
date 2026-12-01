@@ -105,6 +105,8 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
       });
     });
     expect(labelsInsideScene).toBe(true);
+    const labelsNotTruncated = await page.evaluate(() => Array.from(document.querySelectorAll('#hotspot-layer .hotspot-button:not([hidden])')).every(button => button.scrollWidth <= button.clientWidth + 1));
+    expect(labelsNotTruncated).toBe(true);
   }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(400);
