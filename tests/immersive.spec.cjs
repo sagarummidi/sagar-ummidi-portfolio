@@ -28,6 +28,19 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await expect(page.locator('#main-title')).toBeInViewport();
   await page.waitForTimeout(100);
   await page.screenshot({ path: 'artifacts/convergence-desktop.png', fullPage: true, animations: 'disabled' });
+  if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
+    await page.evaluate(() => {
+      window.__projectListMutations = 0;
+      const observer = new MutationObserver(records => { window.__projectListMutations += records.length; });
+      observer.observe(document.querySelector('#project-list'), { childList: true });
+      window.__projectListObserver = observer;
+    });
+    await page.locator('[data-world="space"]').click();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const mutations = await page.evaluate(() => { window.__projectListObserver.disconnect(); return window.__projectListMutations; });
+    expect(mutations).toBe(1);
+    await page.locator('[data-world="ai"]').click();
+  }
   const cases = [
     ['space', /A wider/i, 'SPHEREx Explorer'],
     ['engineering', /Ideas meet/i, 'Remote-Controlled Wheelchair'],
