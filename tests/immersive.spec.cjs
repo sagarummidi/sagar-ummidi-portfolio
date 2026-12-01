@@ -13,6 +13,10 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
   fs.mkdirSync('artifacts', { recursive: true });
   console.log('CONVERGENCE_RENDERER_DESKTOP=' + await page.locator('#stage').getAttribute('data-renderer'));
+  if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
+    await expect(page.locator('#world-canvas')).toHaveAttribute('data-frame-cap', '45');
+    expect(Number(await page.locator('#world-canvas').getAttribute('data-pixel-ratio'))).toBeLessThanOrEqual(1.35);
+  }
   await page.waitForTimeout(1200);
   await expect.poll(() => page.locator('#world-canvas').getAttribute('data-project-points')).not.toBeNull();
   const firstNode = await page.evaluate(() => document.querySelector('#world-canvas').dataset.projectPoints.split('|')[0].split(',').map(Number));
@@ -54,6 +58,10 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   await expect(page.locator('[data-world="space"]')).toBeVisible();
   await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
   console.log('CONVERGENCE_RENDERER_MOBILE=' + await page.locator('#stage').getAttribute('data-renderer'));
+  if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
+    await expect(page.locator('#world-canvas')).toHaveAttribute('data-frame-cap', '30');
+    expect(Number(await page.locator('#world-canvas').getAttribute('data-pixel-ratio'))).toBeLessThanOrEqual(1);
+  }
   const dimensions = await page.locator('[data-world]').count();
   expect(dimensions).toBe(4);
   const widths = await page.evaluate(() => ({
