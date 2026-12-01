@@ -93,6 +93,8 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
     });
     expect(labelsInsideScene).toBe(true);
   }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForTimeout(400);
   fs.mkdirSync('artifacts', { recursive: true });
   await page.screenshot({ path: 'artifacts/convergence-mobile.png', fullPage: true, animations: 'disabled' });
 });
