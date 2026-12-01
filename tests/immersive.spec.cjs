@@ -50,6 +50,12 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await expect(locateButton).toHaveAttribute('aria-pressed', 'true');
   await expect(firstProject).toHaveClass(/is-selected/);
   await expect(page.locator('#hotspot-layer .hotspot-button').first()).toHaveAttribute('aria-pressed', 'true');
+  if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect.poll(() => page.locator('#world-canvas').getAttribute('data-rendering')).toBe('paused');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect.poll(() => page.locator('#world-canvas').getAttribute('data-rendering')).toBe('active');
+  }
 });
 
 test('mobile layout avoids horizontal overflow and preserves non-WebGL content', async ({ page }) => {
