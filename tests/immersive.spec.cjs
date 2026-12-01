@@ -7,6 +7,8 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await expect(page.getByRole('heading', { name: /Systems in convergence/i })).toBeVisible();
   await expect(page.locator('[data-world="ai"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', '3');
+  await expect(page.locator('#hotspot-layer .hotspot-button')).toHaveCount(3);
+  await expect(page.locator('#hotspot-layer .hotspot-button').first()).toHaveAttribute('aria-label', /Locate PocketPal \/ Needle 3/);
   await expect(page.locator('#project-list')).toContainText('Open project');
   await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
   fs.mkdirSync('artifacts', { recursive: true });
@@ -43,6 +45,7 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await page.keyboard.press('Enter');
   await expect(locateButton).toHaveAttribute('aria-pressed', 'true');
   await expect(firstProject).toHaveClass(/is-selected/);
+  await expect(page.locator('#hotspot-layer .hotspot-button').first()).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('mobile layout avoids horizontal overflow and preserves non-WebGL content', async ({ page }) => {
