@@ -1,0 +1,57 @@
+name: Convergence Engine validation
+on:
+  push:
+    branches:
+      - convergence/experience-rebuild
+    paths:
+      - "convergence-engine.html"
+      - ".github/workflows/convergence-engine.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "convergence-engine.html"
+      - ".github/workflows/convergence-engine.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Audit HTML and extract module
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids=set(); self.scripts=[]; self.current=None; self.errors=[]
+              def handle_starttag(self, tag, attrs):
+                  attrs=dict(attrs)
+                  if attrs.get("id"):
+                      if attrs["id"] in self.ids: self.errors.append("Duplicate id: "+attrs["id"])
+                      self.ids.add(attrs["id"])
+                  if tag=="script" and attrs.get("type")=="module":
+                      self.current=[]; self.scripts.append(self.current)
+              def handle_endtag(self, tag):
+                  if tag=="script": self.current=None
+              def handle_data(self, data):
+                  if self.current is not None: self.current.append(data)
+          source=Path("convergence-engine.html").read_text(encoding="utf-8")
+          audit=Audit(); audit.feed(source); audit.close()
+          if audit.errors: raise SystemExit("; ".join(audit.errors))
+          if len(audit.scripts)!=1: raise SystemExit("Expected exactly one module script")
+          if len(audit.ids)<15: raise SystemExit("Expected complete page structure")
+          for token in ("PocketPal / Needle 3","Meta AI App Builder","NVIDIA × Nebius AI App Builder","SPHEREx Explorer","Remote-Controlled Wheelchair","Mining Lorry Safety","AC Bulb Brightness Controller","Thodu Child Safety","C Quiz Game","prefers-reduced-motion","WebGLRenderer"):
+              if token not in source: raise SystemExit("Missing: "+token)
+          Path("/tmp/convergence-engine.mjs").write_text("".join(audit.scripts[0]),encoding="utf-8")
+          print(f"HTML audit passed: {len(audit.ids)} unique IDs; all nine project records present.")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/convergence-engine.mjs
