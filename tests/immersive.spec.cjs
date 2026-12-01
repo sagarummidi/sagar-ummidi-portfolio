@@ -38,9 +38,10 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   }
   await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
   const firstProject = page.locator('#project-list .project').first();
-  await firstProject.focus();
+  const locateButton = firstProject.getByRole('button', { name: /Locate in 3D scene/i });
+  await locateButton.focus();
   await page.keyboard.press('Enter');
-  await expect(firstProject).toHaveAttribute('aria-pressed', 'true');
+  await expect(locateButton).toHaveAttribute('aria-pressed', 'true');
   await expect(firstProject).toHaveClass(/is-selected/);
 });
 
@@ -61,9 +62,24 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   await expect(page.locator('#project-list')).toContainText('Mining Lorry Safety');
   await expect(page.locator('#project-list')).toContainText('AC Bulb Brightness Controller');
   const projectCard = page.locator('#project-list .project').nth(1);
-  await projectCard.click();
-  await expect(projectCard).toHaveAttribute('aria-pressed', 'true');
+  await projectCard.getByRole('button', { name: /Locate in 3D scene/i }).click();
+  await expect(projectCard).toHaveClass(/is-selected/);
   await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', '3');
   fs.mkdirSync('artifacts', { recursive: true });
   await page.screenshot({ path: 'artifacts/convergence-mobile.png', fullPage: true, animations: 'disabled' });
+});
+
+
+test('non-WebGL fallback keeps field switching and project selection usable', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/**', route => route.abort());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:4173/convergence.html');
+  await expect(page.locator('#stage')).toHaveAttribute('data-renderer', 'fallback');
+  await page.locator('[data-world="creative"]').click();
+  const project = page.locator('#project-list .project').first();
+  const locate = project.getByRole('button', { name: /Locate in 3D scene/i });
+  await locate.click();
+  await expect(project).toHaveClass(/is-selected/);
+  await expect(locate).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#project-list')).toContainText('Beyond Pixels');
 });
