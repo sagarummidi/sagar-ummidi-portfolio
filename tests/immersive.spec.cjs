@@ -126,3 +126,25 @@ test('non-WebGL fallback keeps field switching and project selection usable', as
   await expect(locate).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#project-list')).toContainText('Beyond Pixels');
 });
+
+test('WebGL renderer initialization failure falls back without breaking field switching', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+      if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') return null;
+      return original.call(this, type, ...args);
+    };
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:4173/convergence.html');
+  await expect(page.locator('#stage')).toHaveAttribute('data-renderer', 'fallback');
+  await expect(page.locator('#fallback')).toHaveClass(/visible/);
+  await page.locator('[data-world="engineering"]').click();
+  await expect(page.locator('#exhibit-heading')).toContainText('Ideas meet');
+  await expect(page.locator('#project-list')).toContainText('Mining Lorry Safety');
+  const project = page.locator('#project-list .project').first();
+  const locate = project.getByRole('button', { name: /Locate in 3D scene/i });
+  await locate.click();
+  await expect(project).toHaveClass(/is-selected/);
+  await expect(locate).toHaveAttribute('aria-pressed', 'true');
+});
