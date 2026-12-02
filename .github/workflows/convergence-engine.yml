@@ -1,7 +1,7 @@
 name: Convergence Engine validation
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [convergence/experience-rebuild]
     paths: ["convergence-engine.html", ".github/workflows/convergence-engine.yml"]
   workflow_dispatch:
 permissions:
