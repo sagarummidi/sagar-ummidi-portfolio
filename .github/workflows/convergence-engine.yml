@@ -1,8 +1,5 @@
 name: Convergence Engine validation
 on:
-  push:
-    branches: [convergence/experience-rebuild]
-    paths: ["convergence-engine.html", ".github/workflows/convergence-engine.yml"]
   pull_request:
     branches: [main]
     paths: ["convergence-engine.html", ".github/workflows/convergence-engine.yml"]
@@ -95,6 +92,7 @@ jobs:
           try {
             await test('desktop',{viewport:{width:1440,height:900}});
             await test('mobile',{...devices['Pixel 7'],viewport:{width:393,height:852}});
+            await test('reduced-motion',{viewport:{width:1280,height:800},reducedMotion:'reduce'});
             if (errors.length) throw new Error(errors.join('\n'));
           } finally { await browser.close(); }
           JS
