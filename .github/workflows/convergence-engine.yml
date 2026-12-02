@@ -80,7 +80,7 @@ jobs:
             if (!await page.locator('#drawer').evaluate(e=>e.classList.contains('open'))) throw new Error(name+': project exhibit did not open');
             if ((await page.locator('#drawer-title').innerText()).trim() !== 'SPHEREx Explorer') throw new Error(name+': wrong exhibit opened');
             await page.locator('#drawer-close').click();
-            await page.locator('#archive-close').click();
+            if (await page.locator('#archive').evaluate(e=>e.classList.contains('open'))) throw new Error(name+': archive should close when an exhibit is selected');
             await page.locator('#sound-toggle').click();
             if (await page.locator('#sound-toggle').getAttribute('aria-pressed') !== 'true') throw new Error(name+': sound toggle did not activate');
             await page.locator('#sound-toggle').click();
