@@ -69,6 +69,7 @@ jobs:
             if (await page.locator('#fallback').isVisible()) throw new Error(name+': WebGL fallback unexpectedly shown');
             await page.locator('#enter').click();
             if (!await page.locator('#field-panel').isVisible()) throw new Error(name+': field panel did not open');
+            await page.waitForFunction(() => document.querySelector('#universe')?.dataset.phase === 'open', null, {timeout:8000});
             for (const i of [1,2,3,0]) {
               await page.locator('[data-field="'+i+'"]').click();
               if (await page.locator('[data-field="'+i+'"]').getAttribute('aria-pressed') !== 'true') throw new Error(name+': field '+i+' not selected');
