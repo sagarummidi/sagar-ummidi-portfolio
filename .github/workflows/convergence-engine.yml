@@ -51,6 +51,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run desktop and mobile interaction tests
         run: |
+          mkdir -p artifacts
           python -m http.server 4173 --directory . >/tmp/convergence-http.log 2>&1 &
           node --input-type=module <<'JS'
           import { chromium, devices } from 'playwright';
@@ -67,6 +68,7 @@ jobs:
             await page.locator('#enter').click();
             if (!await page.locator('#field-panel').isVisible()) throw new Error(name+': field panel did not open');
             await page.waitForFunction(() => document.querySelector('#universe')?.dataset.phase === 'open', null, {timeout:8000});
+            if (name !== 'reduced-motion') await page.screenshot({path:'artifacts/convergence-'+name+'.png',fullPage:true});
             for (const i of [1,2,3,0]) {
               await page.locator('[data-field="'+i+'"]').click();
               if (await page.locator('[data-field="'+i+'"]').getAttribute('aria-pressed') !== 'true') throw new Error(name+': field '+i+' not selected');
@@ -96,3 +98,9 @@ jobs:
             if (errors.length) throw new Error(errors.join('\n'));
           } finally { await browser.close(); }
           JS
+      - name: Upload dimensional reveal screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: convergence-engine-visual-review
+          path: artifacts/
+          retention-days: 7
