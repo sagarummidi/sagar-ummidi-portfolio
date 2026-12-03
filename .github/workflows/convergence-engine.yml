@@ -81,6 +81,9 @@ jobs:
             if ((await page.locator('#drawer-title').innerText()).trim() !== 'SPHEREx Explorer') throw new Error(name+': wrong exhibit opened');
             await page.locator('#drawer-close').click();
             if (await page.locator('#archive').evaluate(e=>e.classList.contains('open'))) throw new Error(name+': archive should close when an exhibit is selected');
+            if (await page.locator('#core-return').isHidden()) throw new Error(name+': return-to-core control should be available after opening an exhibit');
+            await page.locator('#core-return').click();
+            if (await page.locator('#universe').getAttribute('data-camera-mode') !== 'core') throw new Error(name+': return-to-core did not restore the central view');
             if (!await page.locator('#sound-toggle').isVisible()) throw new Error(name+': sound control is not visible');
             await page.locator('#sound-toggle').click();
             if (await page.locator('#sound-toggle').getAttribute('aria-pressed') !== 'true') throw new Error(name+': sound toggle did not activate');

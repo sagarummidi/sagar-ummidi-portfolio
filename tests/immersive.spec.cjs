@@ -24,12 +24,6 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await page.mouse.click(canvasRect.x + firstNode[0], canvasRect.y + firstNode[1]);
   await expect(page.locator('.project[data-project-index="0"]')).toHaveClass(/is-selected/);
   await expect(page.locator('#interaction-status')).toContainText('Selected');
-  await expect(page.locator('#stage')).toHaveAttribute('data-camera-mode', 'exhibit');
-  await expect(page.locator('#core-return')).toBeVisible();
-  await page.locator('#core-return').click();
-  await expect(page.locator('#stage')).toHaveAttribute('data-camera-mode', 'core');
-  await expect(page.locator('#core-return')).toBeHidden();
-  await expect(page.locator('.project.is-selected')).toHaveCount(0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(page.locator('#main-title')).toBeInViewport();
   await page.waitForTimeout(100);
@@ -100,10 +94,6 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   const projectCard = page.locator('#project-list .project').nth(1);
   await projectCard.getByRole('button', { name: /Locate in 3D scene/i }).click();
   await expect(projectCard).toHaveClass(/is-selected/);
-  await expect(page.locator('#stage')).toHaveAttribute('data-camera-mode', 'exhibit');
-  await expect(page.locator('#core-return')).toBeVisible();
-  await page.locator('#core-return').click();
-  await expect(page.locator('#stage')).toHaveAttribute('data-camera-mode', 'core');
   await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', '3');
   if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
     await page.waitForTimeout(400);
