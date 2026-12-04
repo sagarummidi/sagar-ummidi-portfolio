@@ -29,6 +29,10 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await page.mouse.click(canvasRect.x + firstNode[0], canvasRect.y + firstNode[1]);
   await expect(page.locator('.project[data-project-index="0"]')).toHaveClass(/is-selected/);
   await expect(page.locator('#interaction-status')).toContainText('Selected');
+  // Capture the portfolio's intended core composition, not the close-up state used to test an exhibit.
+  await page.locator('#core-return').click();
+  await expect(page.locator('#core-return')).toBeHidden();
+  await page.waitForTimeout(900);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(page.locator('#main-title')).toBeInViewport();
   await page.waitForTimeout(100);
@@ -100,6 +104,10 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   await projectCard.getByRole('button', { name: /Locate in 3D scene/i }).click();
   await expect(projectCard).toHaveClass(/is-selected/);
   await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', '3');
+  // Restore the core view before capturing the responsive visual review.
+  await page.locator('#core-return').click();
+  await expect(page.locator('#core-return')).toBeHidden();
+  await page.waitForTimeout(900);
   if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
     await page.waitForTimeout(400);
     const labelsInsideScene = await page.evaluate(() => {
