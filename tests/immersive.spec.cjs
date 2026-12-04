@@ -190,3 +190,26 @@ test('WebGL renderer initialization failure falls back without breaking field sw
   await expect(project).toHaveClass(/is-selected/);
   await expect(locate).toHaveAttribute('aria-pressed', 'true');
 });
+
+
+test('reduced-motion mode preserves keyboard navigation and comfortable touch targets', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:4173/convergence.html');
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
+  await page.locator('[data-world="space"]').click();
+  await expect(page.locator('#stage')).toHaveAttribute('data-field', 'space');
+  const fieldHeights = await page.locator('[data-world]').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+  expect(fieldHeights.every(height => height >= 44)).toBe(true);
+  const firstProject = page.locator('#project-list .project').first();
+  const locate = firstProject.getByRole('button', { name: /Locate in 3D scene/i });
+  await locate.focus();
+  await page.keyboard.press('Enter');
+  await expect(locate).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#interaction-status')).toContainText('Selected SPHEREx Explorer');
+  await expect(page.locator('#core-return')).toBeVisible();
+  const returnHeight = await page.locator('#core-return').evaluate(node => node.getBoundingClientRect().height);
+  expect(returnHeight).toBeGreaterThanOrEqual(44);
+  await page.locator('#core-return').click();
+  await expect(page.locator('#core-return')).toBeHidden();
+});
