@@ -107,7 +107,7 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   expect(widths.document).toBeLessThanOrEqual(widths.viewport + 1);
   await page.locator('[data-world="engineering"]').click();
   await expect(page.locator('#project-list')).toContainText('Mining Lorry Safety');
-  await expect(page.locator('#detail-title')).toHaveText('Remote-Controlled Wheelchair');
+  await expect(page.locator('#detail-title')).toHaveText('Mining Lorry Safety');
   await expect(page.locator('#project-list')).toContainText('AC Bulb Brightness Controller');
   const projectCard = page.locator('#project-list .project').nth(1);
   await projectCard.getByRole('button', { name: /Locate in 3D scene/i }).click();
