@@ -59,6 +59,8 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   for (const [key, heading, project] of cases) {
     await page.locator('[data-world="' + key + '"]').click();
     await expect(page.locator('[data-world="' + key + '"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#stage')).toHaveAttribute('data-field', key);
+    await expect(page.locator('#stage')).toHaveAttribute('data-camera-pose', key);
     await expect(page.locator('#exhibit-heading')).toContainText(heading);
     await expect(page.locator('#project-list')).toContainText(project);
     const expectedNodes = key === 'space' ? '2' : '3';
