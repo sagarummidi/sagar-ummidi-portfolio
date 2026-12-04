@@ -72,6 +72,22 @@ test('four environments update the exhibit and keep projects discoverable', asyn
     const expectedNodes = key === 'space' ? '2' : '3';
     await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', expectedNodes);
   }
+  // Walk every project exhibit, not just the default card in each field.
+  for (const key of ['ai', 'space', 'engineering', 'creative']) {
+    await page.locator('[data-world="' + key + '"]').click();
+    const cards = page.locator('#project-list .project');
+    const count = await cards.count();
+    for (let index = 0; index < count; index++) {
+      const card = cards.nth(index);
+      const projectName = (await card.locator('h3').textContent()).trim();
+      await card.getByRole('button', { name: /Locate in 3D scene/i }).click();
+      await expect(page.locator('#detail-title')).toHaveText(projectName);
+      for (const id of ['detail-story', 'detail-tech', 'detail-evidence', 'detail-limits']) {
+        await expect(page.locator('#' + id)).not.toBeEmpty();
+      }
+      await expect(page.locator('#detail-art')).toBeVisible();
+    }
+  }
   await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
   const firstProject = page.locator('#project-list .project').first();
   const locateButton = firstProject.getByRole('button', { name: /Locate in 3D scene/i });
