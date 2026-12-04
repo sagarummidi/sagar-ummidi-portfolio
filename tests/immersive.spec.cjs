@@ -14,7 +14,7 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await page.locator('[data-world="ai"]').click();
   await expect(page.locator('#project-list .project-focus')).toHaveCount(3);
   await expect(page.locator('#project-list .project-focus').first()).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('#project-list .project-focus').first()).toHaveText(/Locate in 3D scene/i);
+  await expect(page.locator('#project-list .project-focus').first()).toHaveText(/Locate in 3D scene/i);\n  await expect(page.locator('#project-detail')).toBeVisible();\n  await expect(page.locator('#detail-title')).toHaveText('PocketPal / Needle 3');\n  await expect(page.locator('#detail-story')).not.toBeEmpty();\n  await expect(page.locator('#detail-limits')).not.toBeEmpty();
   await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
   fs.mkdirSync('artifacts', { recursive: true });
   console.log('CONVERGENCE_RENDERER_DESKTOP=' + await page.locator('#stage').getAttribute('data-renderer'));
@@ -62,7 +62,7 @@ test('four environments update the exhibit and keep projects discoverable', asyn
     await expect(page.locator('#stage')).toHaveAttribute('data-field', key);
     await expect(page.locator('#stage')).toHaveAttribute('data-camera-pose', key);
     await expect(page.locator('#exhibit-heading')).toContainText(heading);
-    await expect(page.locator('#project-list')).toContainText(project);
+    await expect(page.locator('#project-list')).toContainText(project);\n    await expect(page.locator('#detail-title')).toHaveText(project);\n    await expect(page.locator('#detail-visual svg')).toBeVisible();
     const expectedNodes = key === 'space' ? '2' : '3';
     await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', expectedNodes);
   }
@@ -100,7 +100,7 @@ test('mobile layout avoids horizontal overflow and preserves non-WebGL content',
   }));
   expect(widths.document).toBeLessThanOrEqual(widths.viewport + 1);
   await page.locator('[data-world="engineering"]').click();
-  await expect(page.locator('#project-list')).toContainText('Mining Lorry Safety');
+  await expect(page.locator('#project-list')).toContainText('Mining Lorry Safety');\n  await expect(page.locator('#detail-title')).toHaveText('Remote-Controlled Wheelchair');
   await expect(page.locator('#project-list')).toContainText('AC Bulb Brightness Controller');
   const projectCard = page.locator('#project-list .project').nth(1);
   await projectCard.getByRole('button', { name: /Locate in 3D scene/i }).click();
@@ -141,7 +141,7 @@ test('non-WebGL fallback keeps field switching and project selection usable', as
   await locate.click();
   await expect(project).toHaveClass(/is-selected/);
   await expect(locate).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#project-list')).toContainText('Beyond Pixels');
+  await expect(page.locator('#project-list')).toContainText('Beyond Pixels');\n  await expect(page.locator('#detail-title')).toHaveText('Beyond Pixels');
 });
 
 test('WebGL renderer initialization failure falls back without breaking field switching', async ({ page }) => {
