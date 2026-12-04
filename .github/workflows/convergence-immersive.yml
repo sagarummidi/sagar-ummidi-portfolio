@@ -3,7 +3,7 @@ name: Convergence immersive checks
 on:
   push:
     branches:
-      - convergence/immersive-world
+      - convergence/experience-rebuild
     paths:
       - "convergence.html"
       - "tests/immersive.spec.cjs"
