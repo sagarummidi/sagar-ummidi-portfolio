@@ -9,7 +9,8 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', '3');
   await expect(page.locator('#hotspot-layer .hotspot-button')).toHaveCount(3);
   await expect(page.locator('#hotspot-layer .hotspot-button').first()).toHaveAttribute('aria-label', /Locate PocketPal \/ Needle 3/);
-  await expect(page.locator('#project-list')).toContainText('Locate in 3D scene');
+  await expect(page.locator('#project-list .project-focus')).toHaveCount(3);
+  await expect(page.locator('#project-list .project-focus').first()).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
   fs.mkdirSync('artifacts', { recursive: true });
   console.log('CONVERGENCE_RENDERER_DESKTOP=' + await page.locator('#stage').getAttribute('data-renderer'));
