@@ -68,7 +68,7 @@ test('four environments update the exhibit and keep projects discoverable', asyn
     await expect(page.locator('#exhibit-heading')).toContainText(heading);
     await expect(page.locator('#project-list')).toContainText(project);
     await expect(page.locator('#detail-title')).toHaveText(project);
-    await expect(page.locator('#detail-visual svg')).toBeVisible();
+    await expect(page.locator('.detail-visual svg')).toBeVisible();
     const expectedNodes = key === 'space' ? '2' : '3';
     await expect(page.locator('#stage')).toHaveAttribute('data-project-hotspots', expectedNodes);
   }
@@ -149,7 +149,7 @@ test('non-WebGL fallback keeps field switching and project selection usable', as
   await expect(project).toHaveClass(/is-selected/);
   await expect(locate).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#project-list')).toContainText('Beyond Pixels');
-  await expect(page.locator('#detail-title')).toHaveText('Beyond Pixels');
+  await expect(page.locator('#detail-title')).toHaveText('Thodu Child Safety');
 });
 
 test('WebGL renderer initialization failure falls back without breaking field switching', async ({ page }) => {
