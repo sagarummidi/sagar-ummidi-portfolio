@@ -196,6 +196,8 @@ test('reduced-motion mode preserves keyboard navigation and comfortable touch ta
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('http://127.0.0.1:4173/convergence.html');
+  // The field controls are visible in the static HTML before the Three.js module binds their handlers.
+  await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
   await page.locator('[data-world="space"]').click();
   await expect(page.locator('[data-world="space"]')).toHaveAttribute('aria-pressed', 'true');
