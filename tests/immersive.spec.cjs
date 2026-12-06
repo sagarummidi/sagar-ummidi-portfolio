@@ -210,8 +210,12 @@ test('reduced-motion mode preserves keyboard navigation and comfortable touch ta
   await expect(page.locator('[data-world="ai"]')).toHaveAttribute('aria-pressed', 'false');
   const fieldHeights = await page.locator('[data-world]').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
   expect(fieldHeights.every(height => height >= 44)).toBe(true);
+  const hotspotHeights = await page.locator('#hotspot-layer .hotspot-button:not([hidden])').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
+  expect(hotspotHeights.length).toBeGreaterThan(0);
+  expect(hotspotHeights.every(height => height >= 44)).toBe(true);
   const firstProject = page.locator('#project-list .project').first();
   const locate = firstProject.getByRole('button', { name: /Locate in 3D scene/i });
+  expect(await locate.evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
   await locate.focus();
   await page.keyboard.press('Enter');
   await expect(locate).toHaveAttribute('aria-pressed', 'true');
