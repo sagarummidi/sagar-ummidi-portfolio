@@ -198,7 +198,8 @@ test('reduced-motion mode preserves keyboard navigation and comfortable touch ta
   await page.goto('http://127.0.0.1:4173/convergence.html');
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
   await page.locator('[data-world="space"]').click();
-  await expect(page.locator('#stage')).toHaveAttribute('data-field', 'space');
+  await expect(page.locator('[data-world="space"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-world="ai"]')).toHaveAttribute('aria-pressed', 'false');
   const fieldHeights = await page.locator('[data-world]').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
   expect(fieldHeights.every(height => height >= 44)).toBe(true);
   const firstProject = page.locator('#project-list .project').first();
