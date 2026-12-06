@@ -199,8 +199,14 @@ test('reduced-motion mode preserves keyboard navigation and comfortable touch ta
   // The field controls are visible in the static HTML before the Three.js module binds their handlers.
   await expect.poll(() => page.locator('#stage').getAttribute('data-renderer')).toMatch(/^(threejs|fallback)$/);
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe('auto');
+  if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
+    await expect.poll(() => page.locator('#world-canvas').getAttribute('data-rendering')).toBe('paused');
+  }
   await page.locator('[data-world="space"]').click();
   await expect(page.locator('[data-world="space"]')).toHaveAttribute('aria-pressed', 'true');
+  if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
+    await expect.poll(() => page.locator('#world-canvas').getAttribute('data-rendering')).toBe('paused');
+  }
   await expect(page.locator('[data-world="ai"]')).toHaveAttribute('aria-pressed', 'false');
   const fieldHeights = await page.locator('[data-world]').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().height));
   expect(fieldHeights.every(height => height >= 44)).toBe(true);
