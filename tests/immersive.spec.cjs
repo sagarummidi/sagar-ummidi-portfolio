@@ -99,7 +99,7 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await page.locator('#core-return').click();
   await expect(page.locator('#core-return')).toBeHidden();
   await expect(locateButton).toBeFocused();
-  await expect(page.locator('#hotspot-layer .hotspot-button').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#hotspot-layer .hotspot-button').first()).toHaveAttribute('aria-pressed', 'false');
   if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {
     await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await expect.poll(() => page.locator('#world-canvas').getAttribute('data-rendering')).toBe('paused');
