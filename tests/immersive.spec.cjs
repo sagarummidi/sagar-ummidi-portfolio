@@ -36,6 +36,7 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   // Capture the portfolio's intended core composition, not the close-up state used to test an exhibit.
   await page.locator('#core-return').click();
   await expect(page.locator('#core-return')).toBeHidden();
+  await expect(locateButton).toBeFocused();
   await page.waitForTimeout(900);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect(page.locator('#main-title')).toBeInViewport();
@@ -94,6 +95,7 @@ test('four environments update the exhibit and keep projects discoverable', asyn
   await locateButton.focus();
   await page.keyboard.press('Enter');
   await expect(locateButton).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#core-return')).toBeFocused();
   await expect(firstProject).toHaveClass(/is-selected/);
   await expect(page.locator('#hotspot-layer .hotspot-button').first()).toHaveAttribute('aria-pressed', 'true');
   if (await page.locator('#stage').getAttribute('data-renderer') === 'threejs') {

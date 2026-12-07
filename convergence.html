@@ -124,6 +124,7 @@ cameraMotion={start:performance.now(),duration:reduced?1:duration,from:camera.po
 stage.dataset.cameraMode=mode;
 }
 function returnToCore(){
+const restoreFocusIndex=selectedProject;
 selectedProject=null;
 projectList.querySelectorAll('.project').forEach((item,i)=>{item.classList.remove('is-selected');item.querySelector('.project-focus')?.setAttribute('aria-pressed','false');});
 hotspots.forEach((marker,i)=>{marker.scale.setScalar(1);marker.material=i%2?materials.clay:materials.teal;});
@@ -131,6 +132,7 @@ hotspotButtons.forEach(button=>button.setAttribute('aria-pressed','false'));
 const button=document.querySelector('#core-return');button.classList.remove('visible');button.hidden=true;
 moveCamera(new THREE.Vector3(0,0,8.4),new THREE.Vector3(0,0,0),850,'core');
 document.querySelector('#interaction-status').textContent='Returned to the centre of the '+worlds[active].name+' field. Choose another project or world.';
+if(restoreFocusIndex!==null){projectList.querySelector('.project[data-project-index="'+restoreFocusIndex+'"] .project-focus')?.focus({preventScroll:true});}
 startAnimation();
 }
 function selectProject(index,scroll=true){
@@ -140,7 +142,7 @@ cards.forEach((item,i)=>{item.classList.toggle('is-selected',i===index);item.que
 hotspots.forEach((marker,i)=>{const activeMarker=i===index;marker.scale.setScalar(activeMarker?1.42:1);marker.material=activeMarker?materials.clay:(i%2?materials.clay:materials.teal);});hotspotButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
 const name=card.querySelector('h3')?.textContent||'project';
 document.querySelector('#interaction-status').textContent='Selected '+name+'. The camera is moving toward its exhibit node. Return to the core to explore another connection.';
-const returnButton=document.querySelector('#core-return');returnButton.hidden=false;requestAnimationFrame(()=>returnButton.classList.add('visible'));
+const returnButton=document.querySelector('#core-return');returnButton.hidden=false;requestAnimationFrame(()=>{returnButton.classList.add('visible');returnButton.focus({preventScroll:true});});
 if(camera&&hotspots[index]){const target=new THREE.Vector3();hotspots[index].getWorldPosition(target);const direction=new THREE.Vector3(target.x*.18,target.y*.18,1).normalize();const destination=target.clone().add(direction.multiplyScalar(4.6));moveCamera(destination,target,900,'exhibit');}
 if(scroll)card.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
 startAnimation();
